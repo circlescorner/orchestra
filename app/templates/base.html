@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Orchestra{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #1f1f3a;
+            --text: #e0e0e0;
+            --text-muted: #888;
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --border: #2a2a4a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 240px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-brand {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .sidebar-brand h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sidebar-brand small {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--bg-card-hover);
+            color: var(--text);
+            border-left: 3px solid var(--accent);
+        }
+        .nav-item .icon { font-size: 1.1rem; width: 24px; text-align: center; }
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            padding: 30px;
+            max-width: 1200px;
+        }
+        .page-header {
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        .page-header p {
+            color: var(--text-muted);
+        }
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-active { background: var(--success); color: #000; }
+        .badge-planning { background: var(--warning); color: #000; }
+        .badge-pending { background: var(--border); color: var(--text-muted); }
+        .badge-configured { background: var(--info); color: #000; }
+        .badge-exploring { background: var(--accent); color: #fff; }
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 15px;
+        }
+        .stat-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-card-hover);
+        }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--accent-light);
+        }
+        .phase-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .phase-title {
+            font-weight: 600;
+        }
+        .task-list {
+            list-style: none;
+        }
+        .task-item {
+            padding: 6px 0;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .task-done { color: var(--success); }
+        .task-pending { color: var(--text-muted); }
+        .check { width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+        .check.done { background: var(--success); border-color: var(--success); color: #000; }
+        /* Document viewer */
+        .doc-viewer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            line-height: 1.7;
+        }
+        .doc-viewer h1, .doc-viewer h2, .doc-viewer h3 { margin: 20px 0 10px; }
+        .doc-viewer h1 { font-size: 1.5rem; }
+        .doc-viewer h2 { font-size: 1.2rem; color: var(--accent-light); }
+        .doc-viewer h3 { font-size: 1rem; }
+        .doc-viewer code { background: #2a2a4a; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+        .doc-viewer pre { background: #1a1a2e; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
+        .doc-viewer pre code { background: none; padding: 0; }
+        .doc-viewer table { margin: 10px 0; }
+        .doc-viewer a { color: var(--accent-light); }
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        /* Chat */
+        .chat-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .chat-msg {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .chat-msg.user {
+            background: var(--accent);
+            color: #fff;
+            margin-left: auto;
+        }
+        .chat-msg.assistant {
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border);
+        }
+        .chat-input-row {
+            display: flex;
+            border-top: 1px solid var(--border);
+        }
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .chat-send {
+            padding: 15px 20px;
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .chat-send:hover { background: var(--accent-light); }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 15px; }
+            .stat-row { flex-direction: column; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <h1>🎵 Orchestra</h1>
+                <small>Central Control Panel</small>
+            </div>
+            <a href="/" class="nav-item {% if request.url.path == '/' %}active{% endif %}">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a href="/plan" class="nav-item {% if request.url.path == '/plan' %}active{% endif %}">
+                <span class="icon">📋</span> Master Plan
+            </a>
+            <a href="/documents" class="nav-item {% if request.url.path == '/documents' %}active{% endif %}">
+                <span class="icon">📄</span> Documents
+            </a>
+            <a href="/ai" class="nav-item {% if request.url.path == '/ai' %}active{% endif %}">
+                <span class="icon">🤖</span> AI Services
+            </a>
+        </nav>
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Document Modal -->
+    <div class="modal-overlay" id="docModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="docContent" class="doc-viewer">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        async function openDoc(path) {
+            document.getElementById('docModal').classList.add('active');
+            document.getElementById('docContent').innerHTML = 'Loading...';
+            try {
+                const resp = await fetch('/api/doc/' + path);
+                const data = await resp.json();
+                document.getElementById('docContent').innerHTML = data.content;
+            } catch(e) {
+                document.getElementById('docContent').innerHTML = '<p>Error loading document</p>';
+            }
+        }
+        function closeModal() {
+            document.getElementById('docModal').classList.remove('active');
+        }
+        document.getElementById('docModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

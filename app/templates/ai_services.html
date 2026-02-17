@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Orchestra — AI Services{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>🤖 AI Services</h2>
+    <p>Manage and test all connected AI services</p>
+</div>
+
+<!-- Service Cards -->
+<div class="grid grid-3" style="margin-bottom: 30px;">
+    {% for s in services %}
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">{{ s.icon }} {{ s.name }}</span>
+            <span class="badge badge-{{ s.status }}">{{ s.status }}</span>
+        </div>
+        <div class="card-desc">{{ s.role }}</div>
+        <div class="card-meta">
+            <span>💰 {{ s.cost }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- OpenRouter Chat -->
+<div class="section-title">💬 OpenRouter Chat (Test Any Model)</div>
+<div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center;">
+    <label style="font-size: 0.85rem; color: var(--text-muted);">Model:</label>
+    <select id="modelSelect" style="padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem;">
+        <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku (cheap)</option>
+        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini (cheap)</option>
+        <option value="openai/gpt-4o">GPT-4o</option>
+        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+        <option value="meta-llama/llama-3.1-70b-instruct">Llama 3.1 70B</option>
+        <option value="mistralai/mistral-large-2411">Mistral Large</option>
+    </select>
+    <button class="btn" onclick="loadModels()">🔄 Load All Models</button>
+</div>
+
+<div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg assistant">
+            Welcome to Orchestra AI Chat. Select a model above and start chatting. 
+            This uses your OpenRouter API key to route to any AI model.
+        </div>
+    </div>
+    <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Type a message..." 
+               onkeypress="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" onclick="sendChat()">Send</button>
+    </div>
+</div>
+
+<!-- API Status -->
+<div class="section-title" style="margin-top: 30px;">🔑 API Status</div>
+<div class="grid grid-2">
+    <div class="card">
+        <h3 style="margin-bottom: 10px;">OpenRouter</h3>
+        <button class="btn btn-primary" onclick="checkOR()">Check Credits</button>
+        <pre id="orStatus" style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap;"></pre>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom: 10px;">DigitalOcean</h3>
+        <button class="btn btn-primary" onclick="checkDOAccount()">Check Account</button>
+        <button class="btn" onclick="checkDODroplets()" style="margin-left: 5px;">List Droplets</button>
+        <pre id="doStatus" style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap;"></pre>
+    </div>
+</div>
+
+<script>
+    const chatHistory = [];
+
+    async function sendChat() {
+        const input = document.getElementById('chatInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+        input.value = '';
+
+        const model = document.getElementById('modelSelect').value;
+        
+        // Add user message
+        chatHistory.push({role: 'user', content: msg});
+        addChatBubble(msg, 'user');
+
+        // Add loading indicator
+        const loadingId = 'loading-' + Date.now();
+        addChatBubble('Thinking... (' + model.split('/').pop() + ')', 'assistant', loadingId);
+
+        try {
+            const resp = await fetch('/api/openrouter/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({model, messages: chatHistory})
+            });
+            const data = await resp.json();
+            
+            // Remove loading
+            document.getElementById(loadingId)?.remove();
+
+            if (data.choices && data.choices[0]) {
+                const reply = data.choices[0].message.content;
+                chatHistory.push({role: 'assistant', content: reply});
+                addChatBubble(reply, 'assistant');
+            } else if (data.error) {
+                addChatBubble('Error: ' + JSON.stringify(data.error), 'assistant');
+            }
+        } catch(e) {
+            document.getElementById(loadingId)?.remove();
+            addChatBubble('Error: ' + e.message, 'assistant');
+        }
+    }
+
+    function addChatBubble(text, role, id) {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + role;
+        div.textContent = text;
+        if (id) div.id = id;
+        const container = document.getElementById('chatMessages');
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    async function loadModels() {
+        try {
+            const resp = await fetch('/api/openrouter/models');
+            const data = await resp.json();
+            const select = document.getElementById('modelSelect');
+            select.innerHTML = '';
+            data.models.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name || m.id;
+                select.appendChild(opt);
+            });
+        } catch(e) {
+            alert('Error loading models: ' + e.message);
+        }
+    }
+
+    async function checkOR() {
+        try {
+            const resp = await fetch('/api/openrouter/credits');
+            const data = await resp.json();
+            document.getElementById('orStatus').textContent = JSON.stringify(data, null, 2);
+        } catch(e) {
+            document.getElementById('orStatus').textContent = 'Error: ' + e.message;
+        }
+    }
+
+    async function checkDOAccount() {
+        try {
+            const resp = await fetch('/api/digitalocean/account');
+            const data = await resp.json();
+            document.getElementById('doStatus').textContent = JSON.stringify(data, null, 2);
+        } catch(e) {
+            document.getElementById('doStatus').textContent = 'Error: ' + e.message;
+        }
+    }
+
+    async function checkDODroplets() {
+        try {
+            const resp = await fetch('/api/digitalocean/droplets');
+            const data = await resp.json();
+            document.getElementById('doStatus').textContent = JSON.stringify(data, null, 2);
+        } catch(e) {
+            document.getElementById('doStatus').textContent = 'Error: ' + e.message;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,570 @@
+#cloud-config
+#
+# Futility's Phase 1 Cloud-Init - FINAL
+# Date: 2026-02-15
+# Incorporates ALL fixes from previous deployment attempts
+#
+# BEFORE USING: Replace the two placeholder blocks:
+#   1. PASTE_YOUR_CLOUDFLARE_ORIGIN_CERTIFICATE_HERE
+#   2. PASTE_YOUR_CLOUDFLARE_ORIGIN_PRIVATE_KEY_HERE
+#
+# Architecture:
+#   Cloudflare (Full Strict) -> Caddy (Origin Cert HTTPS) -> Services
+#   Services: Authelia, Dashboard, ttyd (web terminal), 4x sandbox containers
+#
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose-v2
+  - curl
+  - jq
+  - git
+  - ufw
+  - python3
+  - python3-pip
+  - tmux
+  - unzip
+
+write_files:
+  # --- Cloudflare Origin Certificate ---
+  - path: /opt/sandbox/certs/origin.pem
+    permissions: "0600"
+    content: |
+      PASTE_YOUR_CLOUDFLARE_ORIGIN_CERTIFICATE_HERE
+
+  - path: /opt/sandbox/certs/origin-key.pem
+    permissions: "0600"
+    content: |
+      PASTE_YOUR_CLOUDFLARE_ORIGIN_PRIVATE_KEY_HERE
+
+  # --- Caddyfile (HTTPS with Origin Cert) ---
+  - path: /opt/sandbox/caddy/Caddyfile
+    permissions: "0644"
+    content: |
+      {
+        auto_https off
+      }
+
+      https://circlescorner.xyz {
+        tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+
+        route /authelia* {
+          uri strip_prefix /authelia
+          reverse_proxy authelia:9091
+        }
+
+        route /api/authz/* {
+          reverse_proxy authelia:9091
+        }
+
+        route /terminal* {
+          forward_auth authelia:9091 {
+            uri /api/authz/forward-auth
+            copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+          }
+          uri strip_prefix /terminal
+          reverse_proxy ttyd:7681
+        }
+
+        route /* {
+          forward_auth authelia:9091 {
+            uri /api/authz/forward-auth
+            copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+          }
+          reverse_proxy dashboard:8000
+        }
+      }
+
+      http://circlescorner.xyz {
+        redir https://circlescorner.xyz{uri} permanent
+      }
+
+  # --- Authelia Configuration ---
+  - path: /opt/sandbox/authelia/configuration.yml
+    permissions: "0644"
+    content: |
+      theme: dark
+      server:
+        address: 'tcp://:9091'
+      log:
+        level: info
+      totp:
+        issuer: circlescorner.xyz
+        period: 30
+        skew: 1
+      webauthn:
+        disable: false
+        display_name: CirclesCorner
+        timeout: 60s
+      authentication_backend:
+        file:
+          path: /config/users.yml
+          password:
+            algorithm: argon2id
+            iterations: 3
+            memory: 65536
+            parallelism: 4
+      access_control:
+        default_policy: two_factor
+        rules:
+          - domain: circlescorner.xyz
+            resources:
+              - "^/authelia([/?].*)?$"
+            policy: bypass
+      session:
+        name: sandbox_session
+        cookies:
+          - domain: circlescorner.xyz
+            authelia_url: https://circlescorner.xyz/authelia
+      identity_validation:
+        reset_password:
+          jwt_secret: WILL_BE_REPLACED_AT_BOOT
+      storage:
+        encryption_key: WILL_BE_REPLACED_AT_BOOT
+        local:
+          path: /config/db.sqlite3
+      notifier:
+        filesystem:
+          filename: /config/notifications.txt
+
+  # --- Authelia Users (placeholder, setup wizard replaces) ---
+  - path: /opt/sandbox/authelia/users.yml
+    permissions: "0644"
+    content: |
+      users: {}
+
+  # --- Docker Compose ---
+  - path: /opt/sandbox/docker-compose.yml
+    permissions: "0644"
+    content: |
+      services:
+        caddy:
+          image: caddy:2
+          restart: unless-stopped
+          ports:
+            - "80:80"
+            - "443:443"
+          volumes:
+            - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - ./certs:/etc/caddy/certs:ro
+            - caddy_data:/data
+          networks:
+            - frontend
+
+        authelia:
+          image: authelia/authelia:latest
+          restart: unless-stopped
+          volumes:
+            - ./authelia:/config
+          environment:
+            TZ: America/Chicago
+          healthcheck:
+            test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9091/api/health"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+          networks:
+            - frontend
+
+        dashboard:
+          build: ./dashboard
+          restart: unless-stopped
+          volumes:
+            - ./hash-request:/opt/hash-request
+            - ./restart-request:/opt/restart-request
+            - ./setup-token.txt:/opt/setup-token.txt:ro
+          environment:
+            AUTHELIA_USERS_FILE: /opt/authelia-users/users.yml
+            SETUP_TOKEN_FILE: /opt/setup-token.txt
+          networks:
+            - frontend
+
+        ttyd:
+          image: tsl0922/ttyd:latest
+          restart: unless-stopped
+          command: >
+            ttyd
+            --port 7681
+            --writable
+            --credential admin:WILL_BE_REPLACED_AT_BOOT
+            bash
+          volumes:
+            - /opt/sandbox:/opt/sandbox
+            - /var/run/docker.sock:/var/run/docker.sock
+          networks:
+            - frontend
+
+        box1:
+          image: ubuntu:24.04
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box2:
+          image: ubuntu:24.04
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box3:
+          image: ubuntu:24.04
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box4:
+          image: ubuntu:24.04
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+      volumes:
+        caddy_data:
+
+      networks:
+        frontend:
+          driver: bridge
+        sandbox:
+          driver: bridge
+          internal: true
+
+  # --- Dashboard App ---
+  - path: /opt/sandbox/dashboard/app.py
+    permissions: "0644"
+    content: |
+      import os
+      import json
+      import subprocess
+      from flask import Flask, render_template_string, request, redirect, url_for, flash
+
+      app = Flask(__name__)
+      app.secret_key = os.urandom(32).hex()
+
+      SETUP_TOKEN_FILE = os.environ.get("SETUP_TOKEN_FILE", "/opt/setup-token.txt")
+      HASH_REQUEST_DIR = "/opt/hash-request"
+      RESTART_REQUEST_DIR = "/opt/restart-request"
+
+      TEMPLATE = """
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Sandbox Dashboard</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body { font-family: -apple-system, system-ui, sans-serif; background: #0d1117; color: #c9d1d9; padding: 20px; }
+          h1 { color: #58a6ff; margin-bottom: 20px; font-size: 1.4em; }
+          h2 { color: #8b949e; margin: 20px 0 10px; font-size: 1.1em; }
+          .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+          .status { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+          .running { background: #3fb950; }
+          .stopped { background: #f85149; }
+          .container-name { font-weight: bold; color: #c9d1d9; }
+          .container-image { color: #8b949e; font-size: 0.85em; }
+          .btn { display: inline-block; padding: 8px 16px; border-radius: 6px; border: 1px solid #30363d; background: #21262d; color: #c9d1d9; cursor: pointer; font-size: 0.85em; margin: 4px; text-decoration: none; }
+          .btn:hover { background: #30363d; }
+          .btn-primary { background: #238636; border-color: #238636; color: white; }
+          .setup-form { max-width: 400px; margin: 40px auto; }
+          .setup-form input { width: 100%; padding: 10px; margin: 8px 0; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 1em; }
+          .flash { padding: 10px; margin: 10px 0; border-radius: 6px; background: #f8514922; border: 1px solid #f85149; color: #f85149; }
+          .nav { margin-bottom: 20px; }
+          .nav a { color: #58a6ff; margin-right: 16px; text-decoration: none; }
+          .sysinfo { color: #8b949e; font-size: 0.85em; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="nav">
+          <a href="/">Dashboard</a>
+          <a href="/terminal" target="_blank">Terminal</a>
+        </div>
+        {% for msg in get_flashed_messages() %}<div class="flash">{{ msg }}</div>{% endfor %}
+        {{ content|safe }}
+      </body>
+      </html>
+      """
+
+      def get_containers():
+          try:
+              result = subprocess.run(
+                  ["docker", "ps", "-a", "--format", "json"],
+                  capture_output=True, text=True, timeout=10
+              )
+              containers = []
+              for line in result.stdout.strip().split("\\n"):
+                  if line.strip():
+                      try:
+                          containers.append(json.loads(line))
+                      except json.JSONDecodeError:
+                          pass
+              return containers
+          except Exception:
+              return []
+
+      def check_setup_needed():
+          try:
+              with open("/opt/authelia-users/users.yml", "r") as f:
+                  content = f.read().strip()
+                  return content == "users: {}" or content == ""
+          except FileNotFoundError:
+              return True
+
+      @app.route("/")
+      def index():
+          if check_setup_needed():
+              return redirect(url_for("setup"))
+          containers = get_containers()
+          cards = ""
+          for c in containers:
+              name = c.get("Names", "unknown")
+              image = c.get("Image", "unknown")
+              state = c.get("State", "unknown")
+              status_class = "running" if state == "running" else "stopped"
+              cards += f"""
+              <div class="card">
+                <span class="status {status_class}"></span>
+                <span class="container-name">{name}</span>
+                <div class="container-image">{image} - {c.get("Status", "")}</div>
+              </div>"""
+          content = f"<h1>Sandbox Dashboard</h1><h2>Containers</h2>{cards}"
+          return render_template_string(TEMPLATE, content=content)
+
+      @app.route("/setup", methods=["GET", "POST"])
+      def setup():
+          if not check_setup_needed():
+              return redirect(url_for("index"))
+          if request.method == "POST":
+              token = request.form.get("token", "")
+              username = request.form.get("username", "")
+              password = request.form.get("password", "")
+              try:
+                  with open(SETUP_TOKEN_FILE, "r") as f:
+                      expected_token = f.read().strip()
+              except FileNotFoundError:
+                  flash("Setup token file not found")
+                  return redirect(url_for("setup"))
+              if token != expected_token:
+                  flash("Invalid setup token")
+                  return redirect(url_for("setup"))
+              if not username or not password or len(password) < 8:
+                  flash("Username required, password must be 8+ characters")
+                  return redirect(url_for("setup"))
+              # Request password hash from host via watcher
+              import time, uuid
+              req_id = str(uuid.uuid4())[:8]
+              req_file = os.path.join(HASH_REQUEST_DIR, f"{req_id}.request")
+              resp_file = os.path.join(HASH_REQUEST_DIR, f"{req_id}.response")
+              with open(req_file, "w") as f:
+                  f.write(password)
+              # Wait for host-side watcher to hash it
+              for _ in range(60):
+                  if os.path.exists(resp_file):
+                      break
+                  time.sleep(1)
+              else:
+                  flash("Password hashing timed out - is hash-watcher running?")
+                  return redirect(url_for("setup"))
+              with open(resp_file, "r") as f:
+                  hashed = f.read().strip()
+              os.remove(req_file)
+              os.remove(resp_file)
+              if not hashed.startswith("$argon2"):
+                  flash("Password hashing failed")
+                  return redirect(url_for("setup"))
+              # Write users file
+              users_content = f"""users:
+        {username}:
+          displayname: "{username}"
+          email: admin@circlescorner.xyz
+          password: "{hashed}"
+          groups:
+            - admins
+      """
+              with open("/opt/authelia-users/users.yml", "w") as f:
+                  f.write(users_content)
+              # Request authelia restart
+              with open(os.path.join(RESTART_REQUEST_DIR, "authelia.request"), "w") as f:
+                  f.write("restart")
+              flash("Setup complete! Redirecting to login...")
+              import time as t
+              t.sleep(3)
+              return redirect("https://circlescorner.xyz/authelia/")
+          content = """
+          <div class="setup-form">
+            <h1>Initial Setup</h1>
+            <p style="color: #8b949e; margin: 10px 0;">Create your admin account. Get the setup token from the DO Console.</p>
+            <form method="POST">
+              <input type="text" name="token" placeholder="Setup Token" required>
+              <input type="text" name="username" placeholder="Username" required>
+              <input type="password" name="password" placeholder="Password (8+ chars)" required>
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px; padding: 12px;">Create Admin Account</button>
+            </form>
+          </div>"""
+          return render_template_string(TEMPLATE, content=content)
+
+      if __name__ == "__main__":
+          app.run(host="0.0.0.0", port=8000)
+
+  # --- Dashboard Dockerfile ---
+  - path: /opt/sandbox/dashboard/Dockerfile
+    permissions: "0644"
+    content: |
+      FROM python:3.12-slim
+      RUN pip install --no-cache-dir flask gunicorn
+      RUN apt-get update && apt-get install -y docker.io && rm -rf /var/lib/apt/lists/*
+      WORKDIR /app
+      COPY app.py .
+      CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "120", "app:app"]
+
+  # --- Hash Watcher (host-side service) ---
+  - path: /opt/sandbox/hash-watcher.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      WATCH_DIR="/opt/sandbox/hash-request"
+      mkdir -p "$WATCH_DIR"
+      while true; do
+        for req in "$WATCH_DIR"/*.request; do
+          [ -f "$req" ] || continue
+          REQ_ID=$(basename "$req" .request)
+          PASSWORD=$(cat "$req")
+          HASH=$(docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password "$PASSWORD" 2>/dev/null | grep 'Digest' | awk '{print $2}')
+          if [ -z "$HASH" ]; then
+            HASH=$(docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --password "$PASSWORD" 2>/dev/null | tail -1)
+          fi
+          echo "$HASH" > "$WATCH_DIR/${REQ_ID}.response"
+        done
+        sleep 2
+      done
+
+  # --- Restart Watcher (host-side service) ---
+  - path: /opt/sandbox/restart-watcher.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      WATCH_DIR="/opt/sandbox/restart-request"
+      mkdir -p "$WATCH_DIR"
+      while true; do
+        for req in "$WATCH_DIR"/*.request; do
+          [ -f "$req" ] || continue
+          rm -f "$req"
+          cd /opt/sandbox && docker compose restart authelia
+        done
+        sleep 2
+      done
+
+  # --- Systemd: Hash Watcher ---
+  - path: /etc/systemd/system/hash-watcher.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Password Hash Watcher
+      After=docker.service
+      Requires=docker.service
+      [Service]
+      Type=simple
+      ExecStart=/opt/sandbox/hash-watcher.sh
+      Restart=always
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+
+  # --- Systemd: Restart Watcher ---
+  - path: /etc/systemd/system/restart-watcher.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Container Restart Watcher
+      After=docker.service
+      Requires=docker.service
+      [Service]
+      Type=simple
+      ExecStart=/opt/sandbox/restart-watcher.sh
+      Restart=always
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+
+  # --- Systemd: Setup Unlock (2-hour window) ---
+  - path: /etc/systemd/system/setup-unlock.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Temporarily unlock web ports for setup
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/bin/bash -c "ufw allow 80/tcp && ufw allow 443/tcp && echo 'Ports unlocked for 2 hours'"
+      ExecStartPost=/bin/bash -c "sleep 7200 && echo 'Keeping ports open - Authelia protects them'"
+
+runcmd:
+  # --- Generate secrets ---
+  - mkdir -p /opt/sandbox/hash-request
+  - mkdir -p /opt/sandbox/restart-request
+  - mkdir -p /opt/sandbox/certs
+  - mkdir -p /opt/sandbox/authelia
+  - |
+    # Generate Authelia secrets
+    JWT_SECRET=$(openssl rand -hex 32)
+    ENCRYPTION_KEY=$(openssl rand -hex 32)
+    SESSION_SECRET=$(openssl rand -hex 32)
+    TTYD_PASS=$(openssl rand -hex 16)
+    SETUP_TOKEN=$(openssl rand -hex 16)
+
+    # Write setup token
+    echo "$SETUP_TOKEN" > /opt/sandbox/setup-token.txt
+    chmod 600 /opt/sandbox/setup-token.txt
+
+    # Patch Authelia config with real secrets
+    sed -i "s|jwt_secret: WILL_BE_REPLACED_AT_BOOT|jwt_secret: $JWT_SECRET|" /opt/sandbox/authelia/configuration.yml
+    sed -i "s|encryption_key: WILL_BE_REPLACED_AT_BOOT|encryption_key: $ENCRYPTION_KEY|" /opt/sandbox/authelia/configuration.yml
+    # Add session secret (it goes under session:)
+    sed -i "/name: sandbox_session/a\\    secret: $SESSION_SECRET" /opt/sandbox/authelia/configuration.yml
+
+    # Patch ttyd password in docker-compose
+    sed -i "s|WILL_BE_REPLACED_AT_BOOT|$TTYD_PASS|" /opt/sandbox/docker-compose.yml
+
+    # Save ttyd creds for reference
+    echo "admin:$TTYD_PASS" > /opt/sandbox/ttyd-creds.txt
+    chmod 600 /opt/sandbox/ttyd-creds.txt
+
+  # --- Symlink authelia users for dashboard access ---
+  - mkdir -p /opt/sandbox/authelia
+  - ln -sf /opt/sandbox/authelia /opt/authelia-users
+
+  # --- Firewall ---
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw --force enable
+
+  # --- Enable watchers ---
+  - systemctl daemon-reload
+  - systemctl enable hash-watcher
+  - systemctl start hash-watcher
+  - systemctl enable restart-watcher
+  - systemctl start restart-watcher
+
+  # --- Pull images first (avoid compose build timeout) ---
+  - docker pull caddy:2
+  - docker pull authelia/authelia:latest
+  - docker pull python:3.12-slim
+  - docker pull ubuntu:24.04
+  - docker pull tsl0922/ttyd:latest
+
+  # --- Build and start ---
+  - cd /opt/sandbox && docker compose build --no-cache dashboard
+  - cd /opt/sandbox && docker compose up -d
+
+  # --- Wait for healthy ---
+  - sleep 15
+
+  # --- Write status ---
+  - echo "ready" > /opt/sandbox/status
+  - echo "Cloud-init complete at $(date)" >> /opt/sandbox/boot.log

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Orchestra — Master Plan{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>📋 Master Plan</h2>
+    <p>Consolidated from fixitfixit, MVP-FutilitySSOT, sandbox, and Claude handoffs</p>
+</div>
+
+{% for phase in plan %}
+<div class="phase-card" style="border-left: 3px solid {% if phase.status == 'in-progress' %}var(--success){% elif phase.status == 'pending' %}var(--border){% else %}var(--accent){% endif %};">
+    <div class="phase-header">
+        <span class="phase-title">Phase {{ phase.phase }}: {{ phase.name }}</span>
+        <span class="badge {% if phase.status == 'in-progress' %}badge-active{% else %}badge-pending{% endif %}">
+            {{ phase.status|upper }}
+        </span>
+    </div>
+    <ul class="task-list">
+        {% for t in phase.tasks %}
+        <li class="task-item {{ 'task-done' if t.done else 'task-pending' }}">
+            <span class="check {{ 'done' if t.done }}">{% if t.done %}✓{% endif %}</span>
+            {{ t.task }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% set done_count = phase.tasks|selectattr('done')|list|length %}
+    {% set total_count = phase.tasks|length %}
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ (done_count / total_count * 100)|int }}%; background: {% if phase.status == 'in-progress' %}var(--success){% else %}var(--accent){% endif %};"></div>
+    </div>
+    <div style="text-align: right; font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">
+        {{ done_count }}/{{ total_count }} tasks
+    </div>
+</div>
+{% endfor %}
+
+<div class="card" style="margin-top: 20px;">
+    <h3 style="margin-bottom: 10px;">📌 Key Decisions (from Claude Handoffs)</h3>
+    <table>
+        <tr><th>Decision</th><th>Choice</th><th>Reasoning</th></tr>
+        <tr>
+            <td>Auth System</td>
+            <td>Cloudflare Access → Authelia</td>
+            <td>Fastest to deploy, zero Docker debugging</td>
+        </tr>
+        <tr>
+            <td>Dashboard</td>
+            <td>Portainer → Custom Flask</td>
+            <td>Industry standard first, custom later</td>
+        </tr>
+        <tr>
+            <td>LLM Routing</td>
+            <td>OpenRouter + NVIDIA NIM</td>
+            <td>One API key for all models + free bulk tier</td>
+        </tr>
+        <tr>
+            <td>Git Workflow</td>
+            <td>Standard GitHub PRs</td>
+            <td>Kilo Code handles Git, no custom tooling</td>
+        </tr>
+        <tr>
+            <td>Deployment</td>
+            <td>Docker Compose + cloud-init</td>
+            <td>Don't build what exists</td>
+        </tr>
+        <tr>
+            <td>Budget</td>
+            <td>$5/day, $25/week, $100/month</td>
+            <td>Hard caps with approval gates</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}
