@@ -1,0 +1,9 @@
+[submodule "sources/MVP-FutilitySSOT"]
+	path = sources/MVP-FutilitySSOT
+	url = https://github.com/circlescorner/MVP-FutilitySSOT
+[submodule "sources/fixitfixit"]
+	path = sources/fixitfixit
+	url = https://github.com/circlescorner/fixitfixit
+[submodule "sources/sandbox"]
+	path = sources/sandbox
+	url = https://github.com/circlescorner/sandbox
