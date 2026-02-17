@@ -1,0 +1,254 @@
+#cloud-config
+# Phase 1 Infrastructure - Glondor Sandbox Hub
+# Date: 2026-02-16
+# Cloudflare (proxy/auth) -> Caddy (Origin Cert TLS) -> Portainer + ttyd
+
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - curl
+  - jq
+  - git
+  - ufw
+  - python3
+
+write_files:
+  # --- Cloudflare Origin Certificate ---
+  - path: /opt/sandbox/certs/origin.pem
+    permissions: "0600"
+    content: |
+      -----BEGIN CERTIFICATE-----
+      MIIEojCCA4qgAwIBAgIUZ254xhVFMqWluIZc1NUFYpbZ0ecwDQYJKoZIhvcNAQEL
+      BQAwgYsxCzAJBgNVBAYTAlVTMRkwFwYDVQQKExBDbG91ZEZsYXJlLCBJbmMuMTQw
+      MgYDVQQLEytDbG91ZEZsYXJlIE9yaWdpbiBTU0wgQ2VydGlmaWNhdGUgQXV0aG9y
+      aXR5MRYwFAYDVQQHEw1TYW4gRnJhbmNpc2NvMRMwEQYDVQQIEwpDYWxpZm9ybmlh
+      MB4XDTI2MDIxNjEzMjMwMFoXDTQxMDIxMjEzMjMwMFowYjEZMBcGA1UEChMQQ2xv
+      dWRGbGFyZSwgSW5jLjEdMBsGA1UECxMUQ2xvdWRGbGFyZSBPcmlnaW4gQ0ExJjAk
+      BgNVBAMTHUNsb3VkRmxhcmUgT3JpZ2luIENlcnRpZmljYXRlMIIBIjANBgkqhkiG
+      9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7Zox+rtONXiAFeQ0qoENUCHOXRn2+87yMPho
+      l+/C75JGkHMEM/v1DfHaQksmT9QMYKqwJf3HKyzvi1U0QaM1G5boU28dn0bZ3efW
+      62TSznfosSZpi/p2OYKvYKizYk4bgtXtfBSYtuv/npQH7ekbv8x3Jh8xRGmh73Ba
+      YgC/EEArKttU9h1xMxauiAgtneOaTGV87Ojlbv6jw6Aqu3H6EMZknqx9nQqjJaMN
+      Hm7ScBGU6QJ4pvzFDJYVbNRrPhyTL3I3hOL8jl1QFf8pZNqzaXCot73iqNMsVAeq
+      dtlyuXvdPgDCnuRpy3P4QeXy0ZRN7oqc9fS0kic8C+we0PrbBwIDAQABo4IBJDCC
+      ASAwDgYDVR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMCBggrBgEFBQcD
+      ATAMBgNVHRMBAf8EAjAAMB0GA1UdDgQWBBTNa7EnlWCw6pnpOmo82cmyM2P40DAf
+      BgNVHSMEGDAWgBQk6FNXXXw0QIep65TbuuEWePwppDBABggrBgEFBQcBAQQ0MDIw
+      MAYIKwYBBQUHMAGGJGh0dHA6Ly9vY3NwLmNsb3VkZmxhcmUuY29tL29yaWdpbl9j
+      YTAlBgNVHREEHjAcgg0qLmdsb25kb3IueHl6ggtnbG9uZG9yLnh5ejA4BgNVHR8E
+      MTAvMC2gK6AphidodHRwOi8vY3JsLmNsb3VkZmxhcmUuY29tL29yaWdpbl9jYS5j
+      cmwwDQYJKoZIhvcNAQELBQADggEBAGZqROHyp+OaFPiYwXxAefqOn6YSFqa5jqUj
+      PWDcn8s+MwbAMIhEg4me+2gRQiwoWTAmDKzny1n4zG6vFgZMWNeiamTTyUimuGtr
+      LdHxNY75Fw+QsLl+J1/Y09fZQN0hXIu2t0s2Q9gw+D5EvYciiGHGkNEirLyxgVZ/
+      voWP41AkYiX4JRLeuFn6MqKNZaYfA06xWd60POkKKcUJchTdNBWBInEHzaR1LNMl
+      oGHwsoWNFHh2eH4T5I3RHcxGHD3fNP10dtjSnIxEzLYSWVIZanTNBLVDglziQ669
+      EJ6UtDoltgQMpXoU1guVodXUy3V2jiDXY4XK8UtTB1aeu0BtjVo=
+      -----END CERTIFICATE-----
+
+  - path: /opt/sandbox/certs/origin-key.pem
+    permissions: "0600"
+    content: |
+      -----BEGIN PRIVATE KEY-----
+      MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDtmjH6u041eIAV
+      5DSqgQ1QIc5dGfb7zvIw+GiX78LvkkaQcwQz+/UN8dpCSyZP1AxgqrAl/ccrLO+L
+      VTRBozUbluhTbx2fRtnd59brZNLOd+ixJmmL+nY5gq9gqLNiThuC1e18FJi26/+e
+      lAft6Ru/zHcmHzFEaaHvcFpiAL8QQCsq21T2HXEzFq6ICC2d45pMZXzs6OVu/qPD
+      oCq7cfoQxmSerH2dCqMlow0ebtJwEZTpAnim/MUMlhVs1Gs+HJMvcjeE4vyOXVAV
+      /ylk2rNpcKi3veKo0yxUB6p22XK5e90+AMKe5GnLc/hB5fLRlE3uipz19LSSJzwL
+      7B7Q+tsHAgMBAAECggEAL+ikBEEJS4nRFdjub6TW6N3wLOCj5vE673nfKSesoD7X
+      4J94bPz0VAv8rNpXTshceI9iNj7eDowgfvE+uK9ucXIzxUMF74xLOM3bDZrGUOBn
+      uHSc2p81gHIj57MMfJlwPajiGl9Szat3XuPNV4Dl2f4h1jt65ScBgnSenN02qVFL
+      hbs1onDyelVm5OQGeeD4DhJNm98oYqPpqK0by4ZDoj5IVODdte7Wtud1j7iEa1ty
+      pMKnpdAKlIrqEoGjC2X21A+GWTwWGhEI8gRH8dNR479DLicH/B7rWJnjZlMccWGK
+      VI4ZvOTrk5kQxCoI/cyMzvI+DRX07OnczSFwV1jL0QKBgQD8vFVs4fUXtdeEKRXG
+      U/e+Nx3tf2RL9J9RWaBQD4wvSYZ/0Pr5FrswQXEDl0oSWLsEzjnPqOCQh+4s8qIX
+      rxTNyxdTlFuxWQB6gZQuLcYWmu1tk8842b7zusT+BVmRq2PHRoULjW19fJOLUCnf
+      dc7fzuP615KB7ahDPOHgyoV9MQKBgQDwq9LHpV+clL0I8oeEdMZTkqmBQ1QuqT0d
+      G8R3xX9YrtKBLS1saNpvYVbncC94bKhsDE6B8pliN3cz+V/BGclvZXPTI3Dr6VAH
+      W1d2z4dN3xo0HBeJdpsdEdnHw62aZLghAd5MAVzgifNp1JyaCljdHBNfP2J/dSm6
+      YWfNlyjttwKBgHws7Kv6uTlVFvbQWOqBBxBmdEXkeZr4Le8CYknz2aTCM1tJioYo
+      LQCgpq5k/vfUsM7DpJPrHarlnphm/k00sLwMNQHTutmAKUQHto6Z3uHsbQuRvBbq
+      pW+LLI7CgieYVgXrGCN88XbeZn/key5X67T7KfhtQoakBjBDEZgo6T2BAoGBAO1e
+      qq+aXejTknZGrn5npkw7NM93FopHBS22e1oeAnH3S0t4wXpRGFAOU2ZE8az2jk6y
+      /KOSINIMHpe2d0i/JDuodkpihDdJkFMRNfzKxop5ZyDKLDS6NFbBimhKiOjkOe7k
+      JtoT5gTYSqmwtxv+5JJ/5GNm4sEPT66x722IjyeVAoGBAJ+CLSKrKvhGMNwdoNrn
+      RIbRvpntzNehItwULKBNCeRVOFCxI4Lu48uX3kMeIOeLjelcBcVUIvNGs6wiH2hH
+      8L9oVUa6mHCacsJzXA55MXjPLM7QomJeHPKJc0DeQdLza/DtKbDzd6kF5r+yHL1Q
+      jfglMgWpxuhEsg4GyHuR7tBn
+      -----END PRIVATE KEY-----
+
+  # --- Portainer admin password file (prevents setup timeout) ---
+  - path: /opt/sandbox/secrets/portainer_admin_password
+    permissions: "0600"
+    content: |
+      CHOOSE_A_STRONG_ADMIN_PASSWORD_HERE
+
+  # --- Portainer DB encryption key (optional but recommended) ---
+  # If you keep this enabled, BACK THIS FILE UP. Losing it = losing access to the DB.
+  - path: /opt/sandbox/secrets/portainer
+    permissions: "0600"
+    content: |
+      CHANGE_ME_OPTIONAL_DB_ENCRYPTION_KEY
+
+  # --- Caddyfile ---
+  - path: /opt/sandbox/caddy/Caddyfile
+    permissions: "0644"
+    content: |
+      {
+        auto_https off
+      }
+
+      https://glondor.xyz {
+        tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+
+        # Portainer under /portainer (strip prefix)
+        handle_path /portainer* {
+          reverse_proxy portainer:9443 {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        }
+
+        # ttyd under /terminal (strip prefix)
+        handle_path /terminal* {
+          reverse_proxy ttyd:7681
+        }
+
+        # default
+        handle {
+          redir /portainer/ permanent
+        }
+      }
+
+      http://glondor.xyz {
+        redir https://glondor.xyz{uri} permanent
+      }
+
+  # --- Docker Compose ---
+  - path: /opt/sandbox/docker-compose.yml
+    permissions: "0644"
+    content: |
+      services:
+        caddy:
+          image: caddy:2
+          container_name: caddy
+          restart: unless-stopped
+          ports:
+            - "80:80"
+            - "443:443"
+          volumes:
+            - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - ./certs:/etc/caddy/certs:ro
+            - caddy_data:/data
+            - caddy_config:/config
+          networks:
+            - sandbox
+
+        portainer:
+          image: portainer/portainer-ce:latest
+          container_name: portainer
+          restart: unless-stopped
+          command:
+            - "--base-url"
+            - "/portainer"
+            - "--trusted-origins"
+            - "glondor.xyz"
+            - "--admin-password-file"
+            - "/run/secrets/portainer_admin_password"
+          volumes:
+            - /var/run/docker.sock:/var/run/docker.sock
+            - portainer_data:/data
+          secrets:
+            - portainer
+            - portainer_admin_password
+          networks:
+            - sandbox
+
+        ttyd:
+          image: tsl0922/ttyd:latest
+          container_name: ttyd
+          restart: unless-stopped
+          entrypoint: ["ttyd"]
+          command: ["-p", "7681", "-W", "sh"]
+          networks:
+            - sandbox
+
+        box1:
+          image: ubuntu:24.04
+          container_name: box1
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box2:
+          image: ubuntu:24.04
+          container_name: box2
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box3:
+          image: ubuntu:24.04
+          container_name: box3
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+        box4:
+          image: ubuntu:24.04
+          container_name: box4
+          restart: unless-stopped
+          command: sleep infinity
+          networks:
+            - sandbox
+
+      volumes:
+        caddy_data:
+        caddy_config:
+        portainer_data:
+
+      networks:
+        sandbox:
+          driver: bridge
+
+      secrets:
+        # mounts at /run/secrets/portainer (Portainer DB encryption key)
+        portainer:
+          file: ./secrets/portainer
+        # mounts at /run/secrets/portainer_admin_password (admin creation)
+        portainer_admin_password:
+          file: ./secrets/portainer_admin_password
+
+runcmd:
+  # directories + perms
+  - mkdir -p /opt/sandbox/certs /opt/sandbox/caddy /opt/sandbox/secrets
+  - chown -R root:root /opt/sandbox
+  - chmod -R go-rwx /opt/sandbox/secrets
+
+  # If you didn't replace the DB encryption key placeholder, generate one automatically:
+  - bash -lc 'if grep -q "^CHANGE_ME_OPTIONAL_DB_ENCRYPTION_KEY" /opt/sandbox/secrets/portainer; then openssl rand -base64 48 > /opt/sandbox/secrets/portainer; chmod 0600 /opt/sandbox/secrets/portainer; fi'
+
+  # firewall
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+
+  # start
+  - bash -lc 'cd /opt/sandbox && docker compose up -d'
+  - bash -lc 'echo "ready" > /opt/sandbox/status && chmod 0644 /opt/sandbox/status'
+
+final_message: |
+  Phase 1 deployed!
+  - Caddy: https://glondor.xyz
+  - Portainer: https://glondor.xyz/portainer/
+  - Terminal:  https://glondor.xyz/terminal/
+  Status: ready
