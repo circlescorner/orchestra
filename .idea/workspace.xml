@@ -5,40 +5,131 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="fdce8977-4b33-41b9-9ffb-78fdc2045041" name="Changes" comment="new">
-      <change afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/orchestra.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/INVENTORY.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/MASTER-PLAN-FINAL.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/ORCHESTRATION-FRAMEWORK.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/PHASE1-CLOUDFLARE-SETUP.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/PHASE1-DEPLOY.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/SETUP-COMPLETE.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/server.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/static/css/placeholder.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/ai_services.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/base.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/dashboard.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/documents.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/plan.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/MVP-FutilitySSOT" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-4/CLAUDE-MASTER.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-4/THE-PLAN.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/00-MASTER-SPEC.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/01-HANDOFF.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/02-PLAN-OF-ACTION.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/03-DOCUMENT-INVENTORY.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/CLAUDE.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/README-HANDOFF.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/STEP-BY-STEP.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/claude-handoff-5/cloud-init-phase1.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/fixitfixit" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sources/sandbox" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/INVENTORY.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/MASTER-PLAN-FINAL.md" beforeDir="false" afterPath="$PROJECT_DIR$/MASTER-PLAN-FINAL.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ORCHESTRATION-FRAMEWORK.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/PHASE1-CLOUDFLARE-SETUP.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/PHASE1-DEPLOY.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/PHASE1B-COMPLETE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SETUP-COMPLETE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/URGENT-SECURE-TERMINAL.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/server.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/plan.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/plan.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cloud-init-hetzner.yml" beforeDir="false" afterPath="$PROJECT_DIR$/cloud-init-hetzner.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cloud-init-works.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cloud-init-works.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/DEPLOY.md" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/DEPLOY.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/app/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/app/templates/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/app/templates/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/init/001-initdb.sql" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/init/001-initdb.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plans/DEV-PLANE-ARCHITECTURE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plans/DEV-PLANE-BUILD-PLAN.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/plans/DEV-PLANE-UI-SPEC.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/GAMEPLAN.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/Readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/SETUP_REQUIREMENTS.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/AI_PATCH_AUTHOR.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/Assembled/MASTER.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/DEPRECATION_LOG.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/MASTER seed.md (depreciated UNPATCHED)" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/Mission and ethics.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/TRAJECTORY_TO_SSOT.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/USAGE_AI_PATCH_AUTHOR.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/USAGE_AI_PATCH_AUTHOR.md.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/Depreciated and superseded/Info path (depreciated)" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/frontend behavior/CANNOT be tamagachi.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/master" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/system infrastructure/INFORMATION FLOW and LLM ROLES" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/system infrastructure/build designer HANDOFF BLURB" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/system infrastructure/hardware concept" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/import previous plan/Phutility-s-SSOT-design-conceptualizer-main/system infrastructure/revised framework.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/patch-history/ 0001-master-v3.1.patch words.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/patch-history/0002-master-v3.2.patch Words.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/patch-history/0003-master-v3.3.patch Wards.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/deprecated/patch-history/0004-master-v3.4.patch Words.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/docs/MASTER.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/docs/PATCH_MANUAL.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/docs/PRINCIPLES.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/docs/ROADMAP.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/docs/prosed truth" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/MVP-FutilitySSOT/install.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-4/CLAUDE-MASTER.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-4/THE-PLAN.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/00-MASTER-SPEC.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/01-HANDOFF.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/02-PLAN-OF-ACTION.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/03-DOCUMENT-INVENTORY.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/CLAUDE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/README-HANDOFF.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/STEP-BY-STEP.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/claude-handoff-5/cloud-init-phase1.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/REPO-CLEANUP-GUIDE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/app.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/requirements.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/static/css/style.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/static/js/dashboard.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/dashboard/templates/index.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/00-SYSTEM-OVERVIEW.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/01-ARCHITECTURE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/02-SECURITY-MODEL.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/03-DEPLOYMENT.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/04-OPERATIONS.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/AI-COLLABORATION-GUIDE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/DECISIONS-LOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/docs/OPEN-QUESTIONS.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/infra/cloud-init-phase1-CLEAN.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/infra/cloud-init-phase1-FIXED.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/infra/cloud-init-phase1.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/infra/cloud-init.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/scripts/deploy-dashboard.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/scripts/set-password.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/scripts/setup.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/main.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/modules/droplet/cloud-init-worker.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/modules/droplet/main.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/modules/droplet/outputs.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/modules/droplet/variables.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/outputs.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/terraform.tfvars.example" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/fixitfixit/terraform/variables.tf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/.env.example" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/app/1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/app/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/app/auth.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/app/droplet.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/app/main.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/caddy/1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/caddy/Caddyfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/cloud-init.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/docker-compose.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/requirements.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/static/1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/static/style.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/base.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/dashboard.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/error.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/login.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/orchestrator/templates/setup.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/sandbox/a" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/sandbox/cloud-init.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/scripts/1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sources/sandbox/scripts/quickstart.sh" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,7 +137,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="137" />
+    <option name="cachedIndexableFilesCount" value="73" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
@@ -60,7 +151,15 @@
       </map>
     </option>
   </component>
+  <component name="GHAISettings">{
+  &quot;automaticallyGenerateSummary&quot;: false
+}</component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="ch-02-near-complete" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
     <option name="ROOT_SYNC" value="DONT_SYNC" />
   </component>
@@ -76,28 +175,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;ai.playground.ignore.import.keys.banner.in.settings&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.mcpserver.settings&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "ai.playground.ignore.import.keys.banner.in.settings": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "ch-01-complete",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -116,7 +215,10 @@
       <workItem from="1771181201173" duration="29478000" />
       <workItem from="1771282133316" duration="3605000" />
       <workItem from="1771285801217" duration="10949000" />
-      <workItem from="1771299803746" duration="997000" />
+      <workItem from="1771299803746" duration="32899000" />
+      <workItem from="1771348615561" duration="39234000" />
+      <workItem from="1771389652806" duration="1588000" />
+      <workItem from="1771391263165" duration="5635000" />
     </task>
     <servers />
   </component>

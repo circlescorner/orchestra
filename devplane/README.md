@@ -41,7 +41,7 @@ The Dev Plane dashboard shows everything at a glance:
 
 ### Multi-Cloud Support
 
-- **DigitalOcean** - Current provider (Reserved IP: 129.212.241.7)
+- **DigitalOcean** - Current provider (Reserved IP: YOUR.SERVER.IP.HERE)
 - **Hetzner** - Coming soon (67% cost savings!)
 - **More clouds** - Extensible architecture (AWS, GCP, Azure, Linode, etc.)
 
@@ -164,7 +164,7 @@ Dev Plane exposes a REST API:
 
 - **Cloudflare Access** - Add `/devplane` and `/guacamole` to Access rules
 - **API Tokens** - Stored in `.env` (never commit to Git!)
-- **VNC Passwords** - Change default `devplane2026` in cloud-init
+- **VNC Passwords** - Change default `CHANGE_ME_VNC_PASSWORD` in cloud-init
 - **Database** - Guacamole PostgreSQL with strong password
 - **SSL** - Full strict SSL via Cloudflare Origin Certificate
 
@@ -227,7 +227,7 @@ MIT
 
 ## Credits
 
-Built by Madison (Glomdor) with orchestration from Kilo Code/Claude Code.
+Built with orchestration from Kilo Code/Claude Code.
 
 **Inspired by:**
 - fixitfixit sandbox system

@@ -145,3 +145,65 @@ FROM (
 CROSS JOIN guacamole_entity entity
 JOIN guacamole_user guac_user ON guac_user.entity_id = entity.entity_id
 WHERE entity.name = 'guacadmin';
+
+-- ============================================================================
+-- Budget Controller Tables
+-- Tracks spending for programmatic enforcement of budget caps from BUDGET.md
+-- Caps: Hourly $0.50, Daily $5, Weekly $25, Monthly $100, >$0.50 requires approval
+-- ============================================================================
+
+-- Create budget_spend table for tracking all API/service spend
+CREATE TABLE IF NOT EXISTS budget_spend (
+    id SERIAL PRIMARY KEY,
+    amount DECIMAL(10, 4) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    description TEXT,
+    project_id INTEGER,
+    resource_id VARCHAR(100),
+    source VARCHAR(50) DEFAULT 'internal',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Index for efficient period queries
+CREATE INDEX IF NOT EXISTS idx_budget_spend_created_at ON budget_spend(created_at);
+
+-- Index for category aggregation
+CREATE INDEX IF NOT EXISTS idx_budget_spend_category ON budget_spend(category);
+
+-- Index for project filtering
+CREATE INDEX IF NOT EXISTS idx_budget_spend_project_id ON budget_spend(project_id);
+
+-- Index for source filtering
+CREATE INDEX IF NOT EXISTS idx_budget_spend_source ON budget_spend(source);
+
+-- ============================================================================
+-- Project Budget Tables
+-- Allows organizing resources into projects with their own budgets
+-- ============================================================================
+
+-- Create budget_projects table for project-based budgets
+CREATE TABLE IF NOT EXISTS budget_projects (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    hourly_budget DECIMAL(10, 4),
+    daily_budget DECIMAL(10, 4),
+    weekly_budget DECIMAL(10, 4),
+    monthly_budget DECIMAL(10, 4),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Grant guacamole_user access to budget tables
+GRANT SELECT, INSERT, UPDATE ON budget_spend TO guacamole_user;
+GRANT USAGE, SELECT ON SEQUENCE budget_spend_id_seq TO guacamole_user;
+GRANT SELECT, INSERT, UPDATE ON budget_projects TO guacamole_user;
+GRANT USAGE, SELECT ON SEQUENCE budget_projects_id_seq TO guacamole_user;
+
+-- ============================================================================
+-- Sample Projects (optional - can be removed)
+-- ============================================================================
+
+-- Insert a default project for general use
+-- INSERT INTO budget_projects (name, description, daily_budget, weekly_budget, monthly_budget)
+-- VALUES ('Default', 'Default project for general spending', 2.00, 10.00, 40.00);

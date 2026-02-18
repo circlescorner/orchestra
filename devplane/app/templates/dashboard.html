@@ -7,8 +7,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
-<body class="bg-gray-900 text-gray-100" x-data="devPlane()">
+<body class="bg-gray-900 text-gray-100" x-data="devPlane()" x-cloak>
     
     <!-- Header -->
     <div class="bg-gray-800 border-b border-gray-700">
@@ -37,22 +40,113 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
                 <div class="text-sm text-gray-400 mb-1">Total Droplets</div>
-                <div class="text-3xl font-bold" x-text="droplets.length">0</div>
+                <div class="text-2xl font-bold" x-text="droplets.length">0</div>
             </div>
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
                 <div class="text-sm text-gray-400 mb-1">Active Rooms</div>
-                <div class="text-3xl font-bold text-green-400" x-text="activeRooms">0</div>
+                <div class="text-2xl font-bold text-green-400" x-text="activeRooms">0</div>
             </div>
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
                 <div class="text-sm text-gray-400 mb-1">DigitalOcean</div>
-                <div class="text-3xl font-bold text-blue-400" x-text="doCount">0</div>
+                <div class="text-2xl font-bold text-blue-400" x-text="doCount">0</div>
             </div>
-            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
                 <div class="text-sm text-gray-400 mb-1">Hetzner</div>
-                <div class="text-3xl font-bold text-purple-400" x-text="hetznerCount">0</div>
+                <div class="text-2xl font-bold text-purple-400" x-text="hetznerCount">0</div>
+            </div>
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                <div class="text-sm text-gray-400 mb-1">Projects</div>
+                <div class="text-2xl font-bold text-yellow-400" x-text="projects.length">0</div>
+            </div>
+        </div>
+
+        <!-- Budget Status Card - Enhanced with Hourly -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 mb-8 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold">💰 Budget Status</h2>
+                <div class="flex items-center gap-4">
+                    <select x-model="selectedProjectFilter" @change="refreshBudget()" 
+                        class="bg-gray-700 border border-gray-600 rounded px-3 py-1 text-sm">
+                        <option value="">All Spending</option>
+                        <template x-for="project in projects" :key="project.id">
+                            <option :value="project.id" x-text="project.name"></option>
+                        </template>
+                    </select>
+                    <span class="text-sm text-gray-400">Hourly / Daily / Weekly / Monthly</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-4">
+                <div>
+                    <div class="text-sm text-gray-400">This Hour</div>
+                    <div class="text-xl font-bold" :class="budget.hourly_ok ? 'text-green-400' : 'text-red-400'">
+                        $<span x-text="budget.hourly_spend.toFixed(3)">0.000</span>
+                        <span class="text-sm text-gray-500">/ $<span x-text="budget.hourly_remaining.toFixed(3)">0.500</span> left</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-400">Today</div>
+                    <div class="text-xl font-bold" :class="budget.daily_ok ? 'text-green-400' : 'text-red-400'">
+                        $<span x-text="budget.daily_spend.toFixed(2)">0.00</span>
+                        <span class="text-sm text-gray-500">/ $<span x-text="budget.daily_remaining.toFixed(2)">5.00</span> left</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-400">This Week</div>
+                    <div class="text-xl font-bold" :class="budget.weekly_ok ? 'text-green-400' : 'text-red-400'">
+                        $<span x-text="budget.weekly_spend.toFixed(2)">0.00</span>
+                        <span class="text-sm text-gray-500">/ $<span x-text="budget.weekly_remaining.toFixed(2)">25.00</span> left</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-400">This Month</div>
+                    <div class="text-xl font-bold" :class="budget.monthly_ok ? 'text-green-400' : 'text-red-400'">
+                        $<span x-text="budget.monthly_spend.toFixed(2)">0.00</span>
+                        <span class="text-sm text-gray-500">/ $<span x-text="budget.monthly_remaining.toFixed(2)">100.00</span> left</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Spend by Source -->
+            <div class="mt-4 pt-4 border-t border-gray-700">
+                <div class="text-sm text-gray-400 mb-2">Spend by Source (30 days)</div>
+                <div class="flex gap-4">
+                    <template x-for="(amount, source) in spendBySource" :key="source">
+                        <div class="bg-gray-700 rounded px-3 py-1">
+                            <span class="text-gray-400" x-text="source">:</span>
+                            <span class="font-medium" x-text="'$' + amount.toFixed(2)">$0.00</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Display -->
+        <div x-show="errors.length > 0" class="bg-red-900/50 border border-red-700 rounded-lg p-4 mb-8">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="text-red-400 text-lg">⚠️</span>
+                <h3 class="text-red-300 font-semibold">API Errors</h3>
+            </div>
+            <ul class="text-red-200 text-sm space-y-1">
+                <template x-for="error in errors" :key="error">
+                    <li x-text="error"></li>
+                </template>
+            </ul>
+        </div>
+ 
+        <!-- Action Status -->
+        <div x-show="actionStatus" class="bg-blue-900/40 border border-blue-700 rounded-lg p-4 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="text-blue-300 text-lg">...</span>
+                <p class="text-blue-200 text-sm" x-text="actionStatus"></p>
+            </div>
+        </div>
+        <div x-show="actionError" class="bg-red-900/40 border border-red-700 rounded-lg p-4 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="text-red-300 text-lg">!</span>
+                <p class="text-red-200 text-sm" x-text="actionError"></p>
             </div>
         </div>
 
@@ -60,7 +154,7 @@
         <div class="bg-gray-800 rounded-lg border border-gray-700 mb-8">
             <div class="px-6 py-4 border-b border-gray-700">
                 <h2 class="text-xl font-semibold">Desktop Rooms</h2>
-                <p class="text-sm text-gray-400 mt-1">Spin up on-demand desktop environments</p>
+                <p class="text-sm text-gray-400 mt-1">Spin up on-demand desktop environments in ATL1 (sandbox-vpc)</p>
             </div>
             <div class="p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -77,16 +171,18 @@
                             </div>
                             <div class="space-y-2">
                                 <button 
-                                    @click="createRoom(i, 'digitalocean')"
-                                    :disabled="getRoomStatus(i) === 'active'"
+                                    @click="openSizeModal(i, 'digitalocean')"
+                                    :disabled="getRoomStatus(i) === 'active' || isLaunching(i)"
                                     class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded text-sm font-medium transition">
-                                    Launch on DO
+                                    <span x-show="!isLaunching(i)">Launch on DO</span>
+                                    <span x-show="isLaunching(i)">Launching...</span>
                                 </button>
                                 <button 
-                                    @click="createRoom(i, 'hetzner')"
-                                    :disabled="getRoomStatus(i) === 'active'"
+                                    @click="openSizeModal(i, 'hetzner')"
+                                    :disabled="getRoomStatus(i) === 'active' || isLaunching(i)"
                                     class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded text-sm font-medium transition">
-                                    Launch on Hetzner
+                                    <span x-show="!isLaunching(i)">Launch on Hetzner</span>
+                                    <span x-show="isLaunching(i)">Launching...</span>
                                 </button>
                                 <button 
                                     @click="viewRoom(i)"
@@ -99,25 +195,94 @@
                     </template>
                 </div>
 
-                <!-- Guacamole Embed (shown when viewing a room) -->
+                <!-- Desktop Embed (shown when viewing a room) -->
                 <div x-show="viewingRoom" class="mt-6">
                     <div class="bg-gray-700 rounded-lg p-4 border border-gray-600">
                         <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-semibold" x-text="`Viewing Room ${currentRoom}`">Viewing Room</h3>
-                            <button 
-                                @click="viewingRoom = false"
-                                class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-sm font-medium transition">
-                                Close Desktop
-                            </button>
+                            <h3 class="text-lg font-semibold">
+                                Viewing Room <span x-text="currentRoom"></span>
+                                <span x-show="desktopProvider === 'guacamole'" class="ml-2 text-xs text-blue-400">(Guacamole)</span>
+                                <span x-show="desktopProvider === 'kasm'" class="ml-2 text-xs text-purple-400">(Kasm)</span>
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <a
+                                    x-show="desktopProvider === 'guacamole'"
+                                    :href="guacamoleIframeUrl"
+                                    target="_blank"
+                                    class="px-3 py-1 bg-blue-600 hover:bg-blue-700 rounded text-sm font-medium transition">
+                                    Open in New Tab
+                                </a>
+                                <a
+                                    x-show="desktopProvider === 'kasm'"
+                                    :href="kasmSessionUrl"
+                                    target="_blank"
+                                    class="px-3 py-1 bg-purple-600 hover:bg-purple-700 rounded text-sm font-medium transition">
+                                    Open in New Tab
+                                </a>
+                                <button
+                                    @click="viewingRoom = false"
+                                    class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-sm font-medium transition">
+                                    Close Desktop
+                                </button>
+                            </div>
                         </div>
                         <div class="bg-black rounded-lg overflow-hidden" style="height: 600px;">
-                            <iframe 
-                                :src="`/guacamole/#/client/${currentConnectionId}`"
-                                class="w-full h-full border-0"
-                                x-show="viewingRoom">
+                            <!-- Guacamole iframe -->
+                            <iframe
+                                x-show="desktopProvider === 'guacamole' && guacamoleIframeUrl"
+                                :src="guacamoleIframeUrl"
+                                class="w-full h-full border-0">
                             </iframe>
+                            <!-- Kasm iframe -->
+                            <iframe
+                                x-show="desktopProvider === 'kasm' && kasmSessionUrl"
+                                :src="kasmSessionUrl"
+                                class="w-full h-full border-0">
+                            </iframe>
+                            <!-- Loading state -->
+                            <div x-show="!guacamoleIframeUrl && !kasmSessionUrl" class="flex items-center justify-center h-full text-gray-400">
+                                Loading desktop...
+                            </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 mb-8">
+            <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-semibold">📁 Projects</h2>
+                    <p class="text-sm text-gray-400 mt-1">Organize resources and track budgets by project</p>
+                </div>
+                <button @click="showProjectModal = true" 
+                    class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium transition">
+                    + New Project
+                </button>
+            </div>
+            <div class="p-6">
+                <div x-show="projects.length === 0" class="text-center text-gray-400 py-8">
+                    No projects yet. Create a project to organize your resources and budgets.
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <template x-for="project in projects" :key="project.id">
+                        <div class="bg-gray-700 rounded-lg p-4 border border-gray-600">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-semibold" x-text="project.name"></h3>
+                                <button @click="editProject(project)" class="text-gray-400 hover:text-white">
+                                    ✏️
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-3" x-text="project.description || 'No description'"></p>
+                            <div class="text-xs text-gray-500 space-y-1">
+                                <div x-show="project.hourly_budget">Hourly: $<span x-text="project.hourly_budget"></span></div>
+                                <div x-show="project.daily_budget">Daily: $<span x-text="project.daily_budget"></span></div>
+                                <div x-show="project.weekly_budget">Weekly: $<span x-text="project.weekly_budget"></span></div>
+                                <div x-show="project.monthly_budget">Monthly: $<span x-text="project.monthly_budget"></span></div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -185,14 +350,176 @@
 
     </div>
 
+    <!-- Size Selection Modal -->
+    <div x-show="showSizeModal" x-cloak class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" 
+         @keydown.escape.window="showSizeModal = false">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-lg w-full mx-4 border border-gray-700" @click.stop>
+            <h3 class="text-xl font-semibold mb-4">Select Droplet Size</h3>
+            <p class="text-sm text-gray-400 mb-4">
+                Room <span x-text="selectedRoom"></span> on <span x-text="selectedProvider === 'digitalocean' ? 'DigitalOcean (ATL1, sandbox-vpc)' : 'Hetzner'"></span>
+            </p>
+            
+            <!-- Project Selection -->
+            <div class="mb-4">
+                <label class="block text-sm text-gray-400 mb-2">Assign to Project (optional)</label>
+                <select x-model="selectedProjectId" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2">
+                    <option value="">No Project</option>
+                    <template x-for="project in projects" :key="project.id">
+                        <option :value="project.id" x-text="project.name"></option>
+                    </template>
+                </select>
+            </div>
+            
+            <!-- Size Options -->
+            <div class="space-y-3 mb-6 max-h-64 overflow-y-auto">
+                <template x-for="option in filteredSizeOptions" :key="option.slug">
+                    <label class="flex items-center p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600 transition"
+                           :class="{'ring-2 ring-blue-500': selectedSize === option.slug}">
+                        <input type="radio" :value="option.slug" x-model="selectedSize" class="mr-3">
+                        <div class="flex-1">
+                            <div class="font-medium" x-text="option.name"></div>
+                            <div class="text-sm text-gray-400" x-text="option.specs"></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-medium text-green-400" x-text="'$' + option.price_hourly.toFixed(3) + '/hr'"></div>
+                            <div class="text-xs text-gray-500" x-text="'$' + option.price_monthly + '/mo'"></div>
+                        </div>
+                    </label>
+                </template>
+            </div>
+            
+            <!-- Loading indicator for sizes -->
+            <div x-show="loadingSizes" class="text-center py-4 text-gray-400">
+                Loading sizes...
+            </div>
+            
+            <div class="flex gap-3">
+                <button 
+                    @click="showSizeModal = false"
+                    class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition">
+                    Cancel
+                </button>
+                <button 
+                    @click="confirmCreateRoom()"
+                    :disabled="isLaunching(selectedRoom) || !selectedSize"
+                    class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-medium transition">
+                    Launch Room
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div x-show="showProjectModal" x-cloak class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+         @keydown.escape.window="showProjectModal = false">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 border border-gray-700" @click.stop>
+            <h3 class="text-xl font-semibold mb-4" x-text="editingProject ? 'Edit Project' : 'New Project'"></h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">Project Name</label>
+                    <input type="text" x-model="projectForm.name" 
+                        class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" placeholder="My Project">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">Description</label>
+                    <textarea x-model="projectForm.description" 
+                        class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" rows="2"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Hourly Budget ($)</label>
+                        <input type="number" step="0.01" x-model="projectForm.hourly_budget" 
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" placeholder="0.50">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Daily Budget ($)</label>
+                        <input type="number" step="0.01" x-model="projectForm.daily_budget" 
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" placeholder="5.00">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Weekly Budget ($)</label>
+                        <input type="number" step="0.01" x-model="projectForm.weekly_budget" 
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" placeholder="25.00">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Monthly Budget ($)</label>
+                        <input type="number" step="0.01" x-model="projectForm.monthly_budget" 
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" placeholder="100.00">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button 
+                    @click="showProjectModal = false; editingProject = null; resetProjectForm()"
+                    class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition">
+                    Cancel
+                </button>
+                <button 
+                    @click="saveProject()"
+                    :disabled="!projectForm.name"
+                    class="flex-1 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg font-medium transition">
+                    Save Project
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function devPlane() {
+            const basePath = window.location.pathname.replace(/\/$/, '');
+            const apiBase = `${basePath}/api`;
+
             return {
                 droplets: [],
                 connections: [],
+                errors: [],
+                actionStatus: '',
+                actionError: '',
+                launchingRooms: {},
                 viewingRoom: false,
                 currentRoom: null,
                 currentConnectionId: null,
+                guacamoleToken: null,
+                guacamoleIframeUrl: null,
+                kasmSessionUrl: null,
+                desktopProvider: 'guacamole', // 'guacamole' or 'kasm'
+                kasmStatus: null,
+                budget: {
+                    hourly_spend: 0,
+                    daily_spend: 0,
+                    weekly_spend: 0,
+                    monthly_spend: 0,
+                    hourly_remaining: 0.5,
+                    daily_remaining: 5,
+                    weekly_remaining: 25,
+                    monthly_remaining: 100,
+                    hourly_ok: true,
+                    daily_ok: true,
+                    weekly_ok: true,
+                    monthly_ok: true
+                },
+                spendBySource: {},
+                selectedProjectFilter: '',
+                showSizeModal: false,
+                selectedRoom: 1,
+                selectedProvider: 'digitalocean',
+                selectedSize: '',
+                selectedProjectId: '',
+                loadingSizes: false,
+                sizeOptions: [],
+                projects: [],
+                showProjectModal: false,
+                editingProject: null,
+                projectForm: {
+                    name: '',
+                    description: '',
+                    hourly_budget: '',
+                    daily_budget: '',
+                    weekly_budget: '',
+                    monthly_budget: ''
+                },
                 
                 get activeRooms() {
                     return this.droplets.filter(d => d.name.startsWith('room')).length;
@@ -206,30 +533,62 @@
                     return this.droplets.filter(d => d.provider === 'hetzner').length;
                 },
                 
+                get filteredSizeOptions() {
+                    // Filter sizes by provider and region
+                    return this.sizeOptions.filter(s => {
+                        if (this.selectedProvider === 'digitalocean') {
+                            // Check if size is available in ATL1
+                            return s.regions.length === 0 || s.regions.includes('atl1') || s.regions.includes('nyc1');
+                        }
+                        return true; // Hetzner doesn't have region restrictions in our data
+                    });
+                },
+                
                 async init() {
                     await this.refreshAll();
-                    // Auto-refresh every 30 seconds
-                    setInterval(() => this.refreshDroplets(), 30000);
+                    // Auto-refresh every 5 seconds per CH-02 requirements
+                    setInterval(() => this.refreshDroplets(), 5000);
+                    setInterval(() => this.refreshBudget(), 30000); // Budget every 30s
                 },
                 
                 async refreshAll() {
-                    await this.refreshDroplets();
-                    await this.refreshConnections();
+                    await Promise.all([
+                        this.refreshDroplets(),
+                        this.refreshConnections(),
+                        this.refreshBudget(),
+                        this.refreshProjects(),
+                        this.refreshSizes(),
+                        this.refreshKasmStatus(),
+                    ]);
                 },
                 
                 async refreshDroplets() {
                     try {
-                        const res = await fetch('/api/droplets');
-                        const data = await res.json();
+                        const res = await fetch(`${apiBase}/droplets`);
+                        if (!res.ok) {
+                            const text = await res.text();
+                            console.error('Droplets API error:', res.status, text);
+                            this.errors = [`Failed to fetch droplets: HTTP ${res.status}`];
+                            return;
+                        }
+                        const text = await res.text();
+                        if (!text) {
+                            console.error('Droplets API returned empty response');
+                            this.errors = ['Failed to fetch droplets: Empty response'];
+                            return;
+                        }
+                        const data = JSON.parse(text);
                         this.droplets = data.droplets || [];
+                        this.errors = data.errors || [];
                     } catch (e) {
                         console.error('Error fetching droplets:', e);
+                        this.errors = ['Failed to fetch droplets: ' + e.message];
                     }
                 },
                 
                 async refreshConnections() {
                     try {
-                        const res = await fetch('/api/guacamole/connections');
+                        const res = await fetch(`${apiBase}/guacamole/connections`);
                         const data = await res.json();
                         this.connections = data.connections || [];
                     } catch (e) {
@@ -237,28 +596,147 @@
                     }
                 },
                 
+                async refreshBudget() {
+                    try {
+                        const url = this.selectedProjectFilter 
+                            ? `${apiBase}/budget/projects/${this.selectedProjectFilter}/status`
+                            : `${apiBase}/budget/status`;
+                        const res = await fetch(url);
+                        const data = await res.json();
+                        this.budget = data;
+                    } catch (e) {
+                        console.error('Error fetching budget:', e);
+                    }
+                    
+                    // Also get spend by source
+                    try {
+                        const res = await fetch(`${apiBase}/budget/by-source?days=30`);
+                        this.spendBySource = await res.json();
+                    } catch (e) {
+                        console.error('Error fetching spend by source:', e);
+                    }
+                },
+                
+                async refreshProjects() {
+                    try {
+                        const res = await fetch(`${apiBase}/budget/projects`);
+                        this.projects = await res.json();
+                    } catch (e) {
+                        console.error('Error fetching projects:', e);
+                    }
+                },
+                
+                async refreshSizes() {
+                    // Sizes are loaded when opening the modal
+                },
+                
+                async refreshKasmStatus() {
+                    try {
+                        const res = await fetch(`${apiBase}/kasm/status`);
+                        this.kasmStatus = await res.json();
+                    } catch (e) {
+                        console.error('Error fetching Kasm status:', e);
+                        this.kasmStatus = { configured: false };
+                    }
+                },
+                
                 getRoomStatus(roomNumber) {
                     const room = this.droplets.find(d => d.name === `room${roomNumber}`);
                     return room?.status === 'active' ? 'active' : 'offline';
                 },
+
+                isLaunching(roomNumber) {
+                    return !!this.launchingRooms[roomNumber];
+                },
                 
-                async createRoom(roomNumber, provider) {
-                    if (!confirm(`Launch Room ${roomNumber} on ${provider}?`)) return;
+                async openSizeModal(roomNumber, provider) {
+                    this.selectedRoom = roomNumber;
+                    this.selectedProvider = provider;
+                    this.selectedSize = '';
+                    this.selectedProjectId = '';
+                    this.loadingSizes = true;
+                    this.showSizeModal = true;
                     
+                    // Fetch sizes from API
                     try {
-                        const res = await fetch(`/api/rooms/create?provider=${provider}&room_number=${roomNumber}`, {
-                            method: 'POST'
-                        });
+                        const res = await fetch(`${apiBase}/sizes/${provider}`);
+                        const data = await res.json();
+                        this.sizeOptions = data.sizes || [];
                         
-                        if (res.ok) {
-                            alert(`Room ${roomNumber} is being created! Refresh in ~60 seconds.`);
-                            await this.refreshAll();
-                        } else {
-                            const error = await res.json();
-                            alert(`Error: ${error.detail}`);
+                        // Set default size
+                        if (this.sizeOptions.length > 0) {
+                            // Find a good default (s-2vcpu-2gb or first available)
+                            const defaultSize = this.sizeOptions.find(s => s.slug === 's-2vcpu-2gb');
+                            this.selectedSize = defaultSize ? defaultSize.slug : this.sizeOptions[0].slug;
                         }
                     } catch (e) {
-                        alert(`Error creating room: ${e.message}`);
+                        console.error('Error fetching sizes:', e);
+                        // Fallback to hardcoded sizes
+                        this.sizeOptions = provider === 'digitalocean' ? [
+                            { slug: 's-2vcpu-2gb', name: 'Small', specs: '2 vCPU, 2 GB RAM, 60 GB SSD', price_hourly: 0.024, price_monthly: '18' },
+                            { slug: 's-2vcpu-4gb', name: 'Medium', specs: '2 vCPU, 4 GB RAM, 80 GB SSD', price_hourly: 0.032, price_monthly: '24' },
+                            { slug: 's-4vcpu-8gb', name: 'Large', specs: '4 vCPU, 8 GB RAM, 160 GB SSD', price_hourly: 0.064, price_monthly: '48' },
+                            { slug: 's-8vcpu-16gb', name: 'X-Large', specs: '8 vCPU, 16 GB RAM, 320 GB SSD', price_hourly: 0.128, price_monthly: '96' },
+                        ] : [
+                            { slug: 'cx21', name: 'CX21', specs: '2 vCPU, 4 GB RAM, 40 GB SSD', price_hourly: 0.009, price_monthly: '6' },
+                            { slug: 'cx31', name: 'CX31', specs: '2 vCPU, 8 GB RAM, 80 GB SSD', price_hourly: 0.017, price_monthly: '12.50' },
+                            { slug: 'cx41', name: 'CX41', specs: '4 vCPU, 16 GB RAM, 160 GB SSD', price_hourly: 0.033, price_monthly: '24.50' },
+                        ];
+                        this.selectedSize = this.sizeOptions[0].slug;
+                    }
+                    
+                    this.loadingSizes = false;
+                },
+                
+                async confirmCreateRoom() {
+                    if (!this.selectedSize) {
+                        this.actionError = 'Please select a size';
+                        return;
+                    }
+                    
+                    this.showSizeModal = false;
+                    const roomNumber = this.selectedRoom;
+                    const provider = this.selectedProvider;
+                    const size = this.selectedSize;
+                    const projectId = this.selectedProjectId || null;
+                    const providerLabel = provider === 'digitalocean' ? 'DigitalOcean' : 'Hetzner';
+
+                    this.actionError = '';
+                    this.actionStatus = `Launching Room ${roomNumber} on ${providerLabel}...`;
+                    this.launchingRooms[roomNumber] = true;
+                    
+                    try {
+                        let url = `${apiBase}/rooms/create?provider=${provider}&room_number=${roomNumber}&size=${size}`;
+                        if (projectId) {
+                            url += `&project_id=${projectId}`;
+                        }
+                        
+                        const res = await fetch(url, { method: 'POST' });
+                        
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.status === 'creating') {
+                                this.actionStatus = `Room ${roomNumber} is provisioning. Refresh in ~60 seconds.`;
+                            } else {
+                                this.actionStatus = `Room ${roomNumber} created. IP: ${data.ip_address}`;
+                            }
+                            await this.refreshAll();
+                        } else {
+                            let detail = 'Unknown error';
+                            try {
+                                const error = await res.json();
+                                detail = error.detail || detail;
+                            } catch (e) {
+                                detail = await res.text();
+                            }
+                            this.actionError = `Error creating room: ${detail}`;
+                            this.actionStatus = '';
+                        }
+                    } catch (e) {
+                        this.actionError = `Error creating room: ${e.message}`;
+                        this.actionStatus = '';
+                    } finally {
+                        this.launchingRooms[roomNumber] = false;
                     }
                 },
                 
@@ -266,7 +744,7 @@
                     if (!confirm('Delete this droplet? This cannot be undone.')) return;
                     
                     try {
-                        const res = await fetch(`/api/rooms/${dropletId}?provider=${provider}`, {
+                        const res = await fetch(`${apiBase}/rooms/${dropletId}?provider=${provider}`, {
                             method: 'DELETE'
                         });
                         
@@ -281,23 +759,121 @@
                     }
                 },
                 
-                viewRoom(roomNumber) {
+                async viewRoom(roomNumber) {
                     const room = this.droplets.find(d => d.name === `room${roomNumber}`);
                     if (!room) {
                         alert('Room not found');
                         return;
                     }
                     
-                    // Find Guacamole connection for this room
+                    // Try Guacamole first
                     const connection = this.connections.find(c => c.name === `Room ${roomNumber}`);
-                    if (!connection) {
-                        alert('Room desktop not ready yet. Wait 60 seconds after creation.');
-                        return;
+                    if (connection) {
+                        // Fetch the proper token for iframe embedding
+                        try {
+                            const res = await fetch(`${apiBase}/guacamole/token/${roomNumber}`);
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.currentRoom = roomNumber;
+                                this.currentConnectionId = data.connection_id;
+                                this.guacamoleToken = data.token;
+                                this.guacamoleIframeUrl = data.iframe_url;
+                                this.desktopProvider = 'guacamole';
+                                this.viewingRoom = true;
+                                return;
+                            }
+                        } catch (e) {
+                            console.error('Error fetching Guacamole token:', e);
+                        }
                     }
                     
-                    this.currentRoom = roomNumber;
-                    this.currentConnectionId = connection.id;
-                    this.viewingRoom = true;
+                    // Try Kasm if configured
+                    if (this.kasmStatus?.configured) {
+                        try {
+                            const res = await fetch(`${apiBase}/kasm/sessions/create?room_number=${roomNumber}`, { method: 'POST' });
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.currentRoom = roomNumber;
+                                this.kasmSessionUrl = data.session_url;
+                                this.desktopProvider = 'kasm';
+                                this.viewingRoom = true;
+                                return;
+                            }
+                        } catch (e) {
+                            console.error('Error creating Kasm session:', e);
+                        }
+                    }
+                    
+                    // No desktop available - provide helpful message
+                    let message = 'Room desktop not ready yet.';
+                    if (!connection && !this.kasmStatus?.configured) {
+                        message = 'Room is still provisioning. Wait 60-90 seconds for VNC to start, then try again.';
+                    } else if (!connection) {
+                        message = 'No Guacamole connection found and Kasm session creation failed. Wait 60-90 seconds for VNC to start.';
+                    }
+                    alert(message);
+                },
+                
+                editProject(project) {
+                    this.editingProject = project;
+                    this.projectForm = {
+                        name: project.name,
+                        description: project.description || '',
+                        hourly_budget: project.hourly_budget || '',
+                        daily_budget: project.daily_budget || '',
+                        weekly_budget: project.weekly_budget || '',
+                        monthly_budget: project.monthly_budget || ''
+                    };
+                    this.showProjectModal = true;
+                },
+                
+                resetProjectForm() {
+                    this.projectForm = {
+                        name: '',
+                        description: '',
+                        hourly_budget: '',
+                        daily_budget: '',
+                        weekly_budget: '',
+                        monthly_budget: ''
+                    };
+                },
+                
+                async saveProject() {
+                    if (!this.projectForm.name) return;
+                    
+                    try {
+                        const url = this.editingProject 
+                            ? `${apiBase}/budget/projects/${this.editingProject.id}`
+                            : `${apiBase}/budget/projects`;
+                        
+                        const method = this.editingProject ? 'PUT' : 'POST';
+                        
+                        const body = new URLSearchParams();
+                        body.append('name', this.projectForm.name);
+                        if (this.projectForm.description) body.append('description', this.projectForm.description);
+                        if (this.projectForm.hourly_budget) body.append('hourly_budget', this.projectForm.hourly_budget);
+                        if (this.projectForm.daily_budget) body.append('daily_budget', this.projectForm.daily_budget);
+                        if (this.projectForm.weekly_budget) body.append('weekly_budget', this.projectForm.weekly_budget);
+                        if (this.projectForm.monthly_budget) body.append('monthly_budget', this.projectForm.monthly_budget);
+                        
+                        const res = await fetch(url, {
+                            method,
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body
+                        });
+                        
+                        if (res.ok) {
+                            this.showProjectModal = false;
+                            this.editingProject = null;
+                            this.resetProjectForm();
+                            await this.refreshProjects();
+                        } else {
+                            const error = await res.json();
+                            alert('Error saving project: ' + (error.detail || 'Unknown error'));
+                        }
+                    } catch (e) {
+                        alert('Error saving project: ' + e.message);
+                    }
                 },
                 
                 formatDate(dateStr) {

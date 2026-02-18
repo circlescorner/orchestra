@@ -2,6 +2,11 @@ version: '3.8'
 
 # Dev Plane: Multi-cloud orchestration dashboard with embedded desktop rooms
 # Deploy via Portainer: Stacks → Add Stack → Paste this file → Deploy
+#
+# ENV VAR STRATEGY:
+#   Within Orchestra (normal):  cd devplane && docker compose --env-file ../.env up
+#   Standalone (devplane only): copy devplane/.env.example → devplane/.env, fill values, then docker compose up
+#   All canonical variable names and documentation live in root ../.env.example
 
 services:
   # PostgreSQL database for Guacamole
@@ -63,11 +68,20 @@ services:
       GUACAMOLE_DB_USER: guacamole_user
       GUACAMOLE_DB_PASSWORD: ${GUACAMOLE_DB_PASSWORD:-guacamole_pass_change_me}
       
+      # VNC password for room desktops
+      VNC_PASSWORD: ${VNC_PASSWORD:-devplane}
+      
+      # Kasm Workspaces integration (optional)
+      # Set these to enable Kasm session creation for room desktops
+      KASM_URL: ${KASM_URL:-}
+      KASM_API_KEY: ${KASM_API_KEY:-}
+      KASM_API_SECRET: ${KASM_API_SECRET:-}
+      
       # OpenRouter (optional - for AI features)
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       
       # Reserved IP for room droplets
-      RESERVED_IP: ${RESERVED_IP:-129.212.241.7}
+      RESERVED_IP: ${RESERVED_IP:-YOUR.SERVER.IP.HERE}
     volumes:
       - devplane_data:/data
     depends_on:

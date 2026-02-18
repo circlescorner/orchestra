@@ -1,328 +1,114 @@
-# Orchestra — AI Orchestration Meta-System
+# Orchestra
 
-**Version**: 1.0  
-**Date**: 2026-02-15  
-**Owner**: Madison (Glomdor)  
-**Status**: Phase 0 Complete ✅
+> The meta-layer that orchestrates AI tools and cloud infrastructure to build the Dev Plane factory, which builds products. First product: Futility's SSOT Engine.
 
----
+## Current Status (2026-02-17)
+
+| Phase | Name | Status |
+|-------|------|--------|
+| 0 | Organize | ✅ Complete |
+| 1 | Infrastructure | ✅ Complete — glondor.xyz live |
+| 1b | Dev Plane | ⏳ In Progress — DEPLOY.md Step 4a |
+| 1c | Dev Environment | ⏳ Pending |
+| 2 | SSOT Engine | 🔒 Blocked — Dev Plane must be complete first |
+| 3 | Hardening | 📋 Planned |
+| 4 | Expansion | 📋 Planned |
 
 ## What Is This?
 
-Orchestra is the **meta-layer** that orchestrates all AI tools, cloud infrastructure, and development projects into one cohesive system. It consolidates:
-
-- **Kilo Code** (this AI assistant)
-- **OpenRouter** (200+ AI models via single API)
-- **ChatGPT, Claude, Codex, NVIDIA NIM** (via OpenRouter)
-- **DigitalOcean** (cloud infrastructure)
-- **GitHub** (version control)
-- **2 major products** (Dev Sandbox Hub + Futility's SSOT Engine)
-
-This project contains the control plane, analysis, and master plan for everything.
-
----
-
-## Quick Start
-
-### 1. Start the Dashboard
-
-```bash
-py app/server.py
-```
-
-Visit **http://127.0.0.1:8080** to see:
-- Dashboard (5 projects, 6 AI services, 42 documents, Phase 0 progress)
-- Documents (browse/search all markdown files)
-- Master Plan (track Phases 0-9)
-- AI Services (OpenRouter chat interface)
-
-### 2. Activate MCP Servers
-
-**Important**: Restart VS Code to load the MCP servers.
-
-After restart, you can use tools:
-
-```text
-Use cheap_chat with task_complexity="simple" to say hello
-Use get_account to show DigitalOcean status
-Use list_models with limit=10 to show AI models
-```
-
-### 3. Read the Plans
-
-- [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md:1) — The consolidated executable roadmap (all 42 docs synthesized)
-- [`SETUP-COMPLETE.md`](SETUP-COMPLETE.md:1) — MCP servers, APIs, architecture overview
-- [`INVENTORY.md`](INVENTORY.md:1) — Analysis of all source repos + overlap detection
-
----
-
-## What We Built (Phase 0)
-
-### ✅ MCP Servers Configured
-
-**OpenRouter Server**  
-Location: `C:\Users\MM00051940\AppData\Roaming\Kilo-Code\MCP\openrouter-server\`  
-Tools: [`chat`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/openrouter-server/index.js:34), [`list_models`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/openrouter-server/index.js:83), [`get_credits`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/openrouter-server/index.js:127), [`cheap_chat`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/openrouter-server/index.js:156)
-
-**DigitalOcean Server**  
-Location: `C:\Users\MM00051940\AppData\Roaming\Kilo-Code\MCP\digitalocean-server\`  
-Tools: [`list_droplets`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:30), [`create_droplet`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:68), [`delete_droplet`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:123), [`get_account`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:154), [`list_apps`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:182), [`list_databases`](C:/Users/MM00051940/AppData/Roaming/Kilo-Code/MCP/digitalocean-server/index.js:215)
-
-### ✅ Orchestra Control Panel
-
-**FastAPI Dashboard** at http://127.0.0.1:8080  
-Features:
-- Project tracking (5 projects)
-- AI service management (6 services)
-- Document browser (42 markdown files)
-- Master plan tracker (Phases 0-9)
-- OpenRouter chat interface
-- API status checks (OpenRouter, DigitalOcean)
-
-### ✅ Analysis Complete
-
-Analyzed 42 documents from 5 source repositories:
-- **fixitfixit** (15 docs) — Infrastructure, Terraform, dashboards
-- **MVP-FutilitySSOT** (12 docs) — SSOT engine spec, roadmap
-- **sandbox** (5 docs) — Orchestrator, security model
-- **claude-handoff-4** (2 docs) — THE-PLAN, CLAUDE-MASTER
-- **claude-handoff-5** (8 docs) — Master spec, deployment guides
-
-Identified 8 overlapping concepts, weeded out bad ideas, consolidated into one executable plan.
-
-### ✅ APIs Verified
-
-- **OpenRouter**: Free tier active, 200+ models available
-- **DigitalOcean**: Account active, $0 spent
-- **Both APIs**: Tested via dashboard, confirmed working
-
----
-
-## File Structure
+**Orchestra** is a personal infrastructure project that builds and manages cloud-based development environments. It has three layers:
 
 ```
-orchestra/
-├── README.md                    # This file
-├── MASTER-PLAN-FINAL.md        # Consolidated 9-phase roadmap
-├── SETUP-COMPLETE.md           # MCP setup guide
-├── INVENTORY.md                 # 42-document analysis
-├── app/
-│   ├── server.py                # FastAPI dashboard backend
-│   ├── templates/               # HTML templates (base, dashboard, etc.)
-│   └── static/                  # CSS, JS, images
-├── sources/                     # Cloned source repositories
-│   ├── fixitfixit/
-│   ├── MVP-FutilitySSOT/
-│   ├── sandbox/
-│   ├── claude-handoff-4/
-│   └── claude-handoff-5/
-└── .idea/                       # PyCharm project files
+Orchestra (this repo — meta-layer, local tooling, plans)
+  └── Dev Plane (cloud factory at glondor.xyz)
+        └── Products (SSOT Engine is first)
 ```
 
----
-
-## The Two Products
-
-### Product 1: Dev Sandbox Hub
-**Repo**: fixitfixit → infrastructure  
-**Domain**: circlescorner.xyz  
-**Purpose**: Always-on dev platform (web terminal, containers, worker spawning)  
-**Status**: Phase 1 ready to deploy (cloud-init exists)  
-**Cost**: $9.60/mo (DigitalOcean droplet + backups)
-
-### Product 2: Futility's SSOT Engine
-**Repo**: MVP-FutilitySSOT → futilitys  
-**Purpose**: Conversation-to-code compiler with human approval gates  
-**Value**: "Truth is compiled, not spoken" — chat becomes versioned Git commits  
-**Status**: Spec complete, needs Phase 1 infrastructure first  
-**Cost**: $0 additional (uses same droplet + OpenRouter API)
-
----
-
-## Cost Breakdown (Monthly)
-
-| Service | Purpose | Cost |
-|---------|---------|------|
-| Claude Pro | Planning | $20 |
-| ~~ChatGPT Plus~~ | ~~Backup~~ (can cut) | ~~$20~~ → $0 |
-| ~~X Premium~~ | ~~Grok~~ (can cut) | ~~$8~~ → $0 |
-| OpenRouter | AI routing (capped) | $20-30 |
-| NVIDIA NIM | Bulk tasks | $0 (free tier) |
-| DigitalOcean | Droplet + backups | $9.60 |
-| Cloudflare | SSL + Access | $0 |
-| **TOTAL** | | **$49.60-59.60/mo** |
-
-**Potential savings**: Cut ChatGPT + X = save $28/mo
-
-**Budget caps**: $5/day, $25/week, $100/month with approval gates
-
----
-
-## Model Routing Strategy
-
-Cost-efficient automatic routing via OpenRouter MCP server:
-
-```javascript
-simple    → anthropic/claude-3.5-haiku     ($0.001/req) or NVIDIA NIM (free)
-standard  → openai/gpt-4o-mini             ($0.003/req)
-complex   → anthropic/claude-3.5-sonnet    ($0.02/req)
-```
-
-**Example savings** (analyzing 42 docs):
-- Without routing: 42 × $0.02 (Sonnet) = $0.84
-- With routing: 42 × $0.001 (Haiku) = $0.042
-- **95% savings**
-
----
-
-## Next Steps
-
-### Phase 1: Infrastructure (Next — 45 minutes total)
-
-Deploy circlescorner.xyz with:
-1. Set up Cloudflare (15 min)
-2. Deploy DigitalOcean droplet (5 min)
-3. Verify from iPhone (5 min)
-4. Lock down and document (10 min)
-
-**Success**: Visit circlescorner.xyz from iPhone → Cloudflare Access login → Portainer loads
-
-See [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md:199) for detailed Phase 1 checklist.
-
-### Phase 2: SSOT MVP (Week 2-3 — ~15 hours)
-
-Build the core value prop:
-- Chat interface
-- AI interprets to patch
-- Confirm screen (sacred human gate)
-- Git PR creation
-- Audit trail
-
-**Success**: Type chat → see patch → approve → Git PR created → truth compiled
-
----
-
-## Prime Directives
-
-These rules govern all decisions:
-
-| ID | Directive | Meaning |
-|----|-----------|---------|
-| D0.1 | SSOT is sacred | Never edit truth without human approval |
-| D0.2 | Conversation is not truth | Chat is untrusted unless SSOT-backed |
-| D0.3 | Truth is compiled | Only deterministic code produces truth |
-| D0.4 | Change control is mandatory | All changes go through PRs |
-| D0.5 | Everything is reproducible | Log inputs, configs, outputs |
-| D0.6 | Rollback is first-class | Every change can be undone |
-| D0.7 | Confirm screen is sacred | Human approval gate never bypassed |
-
----
+- **Orchestra** orchestrates AI tools (OpenRouter, Claude, ChatGPT) and cloud infrastructure (DigitalOcean, Hetzner) through Kilo Code
+- **Dev Plane** is the cloud-based control plane with embedded desktop rooms via Apache Guacamole, container management via Portainer, and web terminals via ttyd
+- **SSOT Engine** (Futility's Single Source of Truth) is a machine-assisted institutional memory compiler for factory mechanics — turning messy human knowledge into audited, versioned, rollbackable truth
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   CLOUDFLARE (Free Tier)                     │
-│  - SSL/TLS (Full Strict with Origin Certs)                  │
-│  - Access (Zero Trust Email Auth)                           │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│          DIGITALOCEAN DROPLET (circlescorner.xyz)            │
-│  $9.60/mo — Ubuntu 24.04 + Caddy + Portainer + boxes        │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    ORCHESTRA CONTROL PANEL                   │
-│  http://127.0.0.1:8080 (This Project)                      │
-│  - Manages all projects                                      │
-│  - Routes AI via OpenRouter MCP                             │
-│  - Controls DigitalOcean via MCP                            │
-└───────┬──────────────────────┬──────────────────────────────┘
-        │                      │
-    ┌───▼────┐          ┌─────▼─────┐
-    │ Kilo   │          │ OpenRouter│
-    │ Code   │          │ (200+     │
-    │ MCP    │          │  models)  │
-    └────────┘          └───────────┘
+┌─────────────────────────────────────────┐
+│  Gateway (glondor.xyz) — Always On      │
+│  Tiny: 1 vCPU, 1GB RAM, ~$6/mo         │
+│  Caddy + Cloudflare Access + Dashboard  │
+│  + Portainer + ttyd                     │
+└──────────────────┬──────────────────────┘
+                   │ Spin up on demand
+                   ▼
+┌─────────────────────────────────────────┐
+│  Dev Plane — On Demand                  │
+│  Stronger: 2-4 vCPU, 4-8GB RAM         │
+│  Guacamole + Rooms + Full Dev Env       │
+│  + Portainer + ttyd                     │
+└─────────────────────────────────────────┘
 ```
 
----
+**Key decisions:**
+- Domain: glondor.xyz
+- Auth: Cloudflare Access (email PIN)
+- Proxy: Caddy with Cloudflare Origin Certs
+- Framework: FastAPI + HTMX + Tailwind CSS
+- Remote Desktop: Apache Guacamole
+- AI Routing: OpenRouter (200+ models)
+- Cloud: DigitalOcean (primary) + Hetzner (future cost optimization)
+
+## Repository Structure
+
+```
+orchestra/
+├── README.md                  # You are here
+├── MASTER-PLAN-FINAL.md       # Single source of truth — what we're building
+├── BUILDERS-MANIFESTO.md      # Operating contract for builders (human + AI)
+├── CHANGE-LOG.md              # Chronological changes and decisions
+├── USER-MANUAL.md             # How to set up your API keys
+│
+├── .env.example               # Environment variable template
+├── .gitignore                 # Git exclusions
+├── cloud-init-works.txt       # Working DigitalOcean cloud-init
+├── cloud-init-hetzner.yml     # Hetzner cloud-init (WIP)
+│
+├── app/                       # Gateway dashboard (local/always-on server)
+└── devplane/                  # Dev Plane application (on-demand server)
+    ├── app/                   # FastAPI application
+    ├── docker-compose.yml     # Guacamole + PostgreSQL + Dev Plane
+    ├── DEPLOY.md              # Deployment guide
+    └── README.md              # Dev Plane docs
+```
 
 ## Key Documents
 
-### Planning
-- [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md:1) — The comprehensive 9-phase roadmap
-- [`sources/claude-handoff-4/THE-PLAN.md`](sources/claude-handoff-4/THE-PLAN.md:1) — Original 7-phase plan
-- [`sources/claude-handoff-5/02-PLAN-OF-ACTION.md`](sources/claude-handoff-5/02-PLAN-OF-ACTION.md:1) — Detailed implementation steps
+| Document | Purpose |
+|----------|---------|
+| [MASTER-PLAN-FINAL.md](MASTER-PLAN-FINAL.md) | **Start here.** The single source of truth for what we're building and in what order. |
+| [BUILDERS-MANIFESTO.md](BUILDERS-MANIFESTO.md) | Operating contract for any AI agent or human working on this project. Working rules, current scope, known unknowns. |
+| [CHANGE-LOG.md](CHANGE-LOG.md) | Chronological record of changes and strategic decisions. Append-only. |
+| [USER-MANUAL.md](USER-MANUAL.md) | How to configure API keys and secrets for the project. |
+| [devplane/DEPLOY.md](devplane/DEPLOY.md) | Step-by-step Dev Plane deployment guide. Currently at Step 4a. |
 
-### Specifications
-- [`sources/claude-handoff-5/00-MASTER-SPEC.md`](sources/claude-handoff-5/00-MASTER-SPEC.md:1) — Futility's system spec
-- [`sources/claude-handoff-4/CLAUDE-MASTER.md`](sources/claude-handoff-4/CLAUDE-MASTER.md:1) — Agent instructions and philosophy
+> **Looking for historical docs?** The archive has been moved to a separate `orchestra-archive` directory outside this repo. It contains completed phase documents, the original alignment Q&A, orchestration framework, and all source repos.
 
-### Setup
-- [`SETUP-COMPLETE.md`](SETUP-COMPLETE.md:1) — MCP servers, APIs, cost optimization
-- [`INVENTORY.md`](INVENTORY.md:1) — Analysis of all 42 source documents
+## Quick Start for New AI Agents
 
----
+1. Read [BUILDERS-MANIFESTO.md](BUILDERS-MANIFESTO.md) — understand the rules
+2. Read [STATE.md](STATE.md) — check current chapter and blockers
+3. Check the Current Scope section in the manifesto — understand what's in scope NOW
+4. Check [CHANGE-LOG.md](CHANGE-LOG.md) — understand recent changes
+5. Start working on the current chapter (read only the chapter file, not MASTER-PLAN-FINAL.md)
 
-## Philosophy
+> **Note**: Read [MASTER-PLAN-FINAL.md](MASTER-PLAN-FINAL.md) only when the chapter explicitly lists it or when a conflict needs resolution.
 
-> **Truth is not spoken. Truth is compiled.**
+## Cost Model
 
-Conversation is provisional. Plans are provisional. Models are provisional.
+| Component | Monthly Cost |
+|-----------|-------------|
+| Gateway (always-on) | ~$6 (DO) or ~$4 (Hetzner) |
+| Dev Plane (on-demand) | $0 when off, ~$27 when running (plus rooms) |
+| Cloudflare | Free |
+| OpenRouter | Pay-per-use (~$5-15/mo estimated) |
+| **Typical month** | **~$15-30 idle, ~$40-50 with active AI** |
 
-Only compiled, gated, versioned artifacts are authoritative.
-
-An LLM can interpret, propose, score, and cite — but it can never execute, commit, or decide alone.
-
-Only deterministic code compiles truth. Only humans authorize it.
-
----
-
-## Success Metrics
-
-### Phase 0 ✅
-- ✅ MCP servers configured
-- ✅ Dashboard running
-- ✅ APIs verified
-- ✅ 42 documents analyzed
-- ✅ Consolidated plan created
-- ✅ Bad ideas scrapped, good ideas kept
-
-### Phase 1 (Next)
-- ⏳ circlescorner.xyz loads on iPhone
-- ⏳ Cloudflare Access login works
-- ⏳ Portainer visible
-- ⏳ Deployment reproducible from cloud-init
-
-### Long-Term
-- 🎯 No more redesigning
-- 🎯 No more starting over
-- 🎯 Incremental shipping
-- 🎯 Cost under $100/month
-- 🎯 System builds itself
-
----
-
-## License
-
-Private project. Not for public distribution.
-
----
-
-## Contact
-
-**Owner**: Madison (Glomdor)  
-**Email**: somethingabstract@gmail.com  
-**Domain**: circlescorner.xyz
-
----
-
-**Ready to orchestrate?** 🎼
-
-Start the dashboard: `py app/server.py`  
-Read the plan: [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md:1)  
-Execute Phase 1: 45 minutes to working infrastructure
+> **Note**: See [BUDGET.md](BUDGET.md) for authoritative budget limits, caps, and targets.

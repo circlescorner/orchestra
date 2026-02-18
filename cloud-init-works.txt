@@ -19,65 +19,16 @@ write_files:
   - path: /opt/sandbox/certs/origin.pem
     permissions: "0600"
     content: |
-      -----BEGIN CERTIFICATE-----
-      MIIEojCCA4qgAwIBAgIUZ254xhVFMqWluIZc1NUFYpbZ0ecwDQYJKoZIhvcNAQEL
-      BQAwgYsxCzAJBgNVBAYTAlVTMRkwFwYDVQQKExBDbG91ZEZsYXJlLCBJbmMuMTQw
-      MgYDVQQLEytDbG91ZEZsYXJlIE9yaWdpbiBTU0wgQ2VydGlmaWNhdGUgQXV0aG9y
-      aXR5MRYwFAYDVQQHEw1TYW4gRnJhbmNpc2NvMRMwEQYDVQQIEwpDYWxpZm9ybmlh
-      MB4XDTI2MDIxNjEzMjMwMFoXDTQxMDIxMjEzMjMwMFowYjEZMBcGA1UEChMQQ2xv
-      dWRGbGFyZSwgSW5jLjEdMBsGA1UECxMUQ2xvdWRGbGFyZSBPcmlnaW4gQ0ExJjAk
-      BgNVBAMTHUNsb3VkRmxhcmUgT3JpZ2luIENlcnRpZmljYXRlMIIBIjANBgkqhkiG
-      9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7Zox+rtONXiAFeQ0qoENUCHOXRn2+87yMPho
-      l+/C75JGkHMEM/v1DfHaQksmT9QMYKqwJf3HKyzvi1U0QaM1G5boU28dn0bZ3efW
-      62TSznfosSZpi/p2OYKvYKizYk4bgtXtfBSYtuv/npQH7ekbv8x3Jh8xRGmh73Ba
-      YgC/EEArKttU9h1xMxauiAgtneOaTGV87Ojlbv6jw6Aqu3H6EMZknqx9nQqjJaMN
-      Hm7ScBGU6QJ4pvzFDJYVbNRrPhyTL3I3hOL8jl1QFf8pZNqzaXCot73iqNMsVAeq
-      dtlyuXvdPgDCnuRpy3P4QeXy0ZRN7oqc9fS0kic8C+we0PrbBwIDAQABo4IBJDCC
-      ASAwDgYDVR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMCBggrBgEFBQcD
-      ATAMBgNVHRMBAf8EAjAAMB0GA1UdDgQWBBTNa7EnlWCw6pnpOmo82cmyM2P40DAf
-      BgNVHSMEGDAWgBQk6FNXXXw0QIep65TbuuEWePwppDBABggrBgEFBQcBAQQ0MDIw
-      MAYIKwYBBQUHMAGGJGh0dHA6Ly9vY3NwLmNsb3VkZmxhcmUuY29tL29yaWdpbl9j
-      YTAlBgNVHREEHjAcgg0qLmdsb25kb3IueHl6ggtnbG9uZG9yLnh5ejA4BgNVHR8E
-      MTAvMC2gK6AphidodHRwOi8vY3JsLmNsb3VkZmxhcmUuY29tL29yaWdpbl9jYS5j
-      cmwwDQYJKoZIhvcNAQELBQADggEBAGZqROHyp+OaFPiYwXxAefqOn6YSFqa5jqUj
-      PWDcn8s+MwbAMIhEg4me+2gRQiwoWTAmDKzny1n4zG6vFgZMWNeiamTTyUimuGtr
-      LdHxNY75Fw+QsLl+J1/Y09fZQN0hXIu2t0s2Q9gw+D5EvYciiGHGkNEirLyxgVZ/
-      voWP41AkYiX4JRLeuFn6MqKNZaYfA06xWd60POkKKcUJchTdNBWBInEHzaR1LNMl
-      oGHwsoWNFHh2eH4T5I3RHcxGHD3fNP10dtjSnIxEzLYSWVIZanTNBLVDglziQ669
-      EJ6UtDoltgQMpXoU1guVodXUy3V2jiDXY4XK8UtTB1aeu0BtjVo=
-      -----END CERTIFICATE-----
+      # YOUR CLOUDFLARE ORIGIN CERTIFICATE HERE
+      # Paste the full PEM certificate from Cloudflare SSL/TLS > Origin Server
+      # It should start with -----BEGIN CERTIFICATE----- and end with -----END CERTIFICATE-----
 
   - path: /opt/sandbox/certs/origin-key.pem
     permissions: "0600"
     content: |
-      -----BEGIN PRIVATE KEY-----
-      MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDtmjH6u041eIAV
-      5DSqgQ1QIc5dGfb7zvIw+GiX78LvkkaQcwQz+/UN8dpCSyZP1AxgqrAl/ccrLO+L
-      VTRBozUbluhTbx2fRtnd59brZNLOd+ixJmmL+nY5gq9gqLNiThuC1e18FJi26/+e
-      lAft6Ru/zHcmHzFEaaHvcFpiAL8QQCsq21T2HXEzFq6ICC2d45pMZXzs6OVu/qPD
-      oCq7cfoQxmSerH2dCqMlow0ebtJwEZTpAnim/MUMlhVs1Gs+HJMvcjeE4vyOXVAV
-      /ylk2rNpcKi3veKo0yxUB6p22XK5e90+AMKe5GnLc/hB5fLRlE3uipz19LSSJzwL
-      7B7Q+tsHAgMBAAECggEAL+ikBEEJS4nRFdjub6TW6N3wLOCj5vE673nfKSesoD7X
-      4J94bPz0VAv8rNpXTshceI9iNj7eDowgfvE+uK9ucXIzxUMF74xLOM3bDZrGUOBn
-      uHSc2p81gHIj57MMfJlwPajiGl9Szat3XuPNV4Dl2f4h1jt65ScBgnSenN02qVFL
-      hbs1onDyelVm5OQGeeD4DhJNm98oYqPpqK0by4ZDoj5IVODdte7Wtud1j7iEa1ty
-      pMKnpdAKlIrqEoGjC2X21A+GWTwWGhEI8gRH8dNR479DLicH/B7rWJnjZlMccWGK
-      VI4ZvOTrk5kQxCoI/cyMzvI+DRX07OnczSFwV1jL0QKBgQD8vFVs4fUXtdeEKRXG
-      U/e+Nx3tf2RL9J9RWaBQD4wvSYZ/0Pr5FrswQXEDl0oSWLsEzjnPqOCQh+4s8qIX
-      rxTNyxdTlFuxWQB6gZQuLcYWmu1tk8842b7zusT+BVmRq2PHRoULjW19fJOLUCnf
-      dc7fzuP615KB7ahDPOHgyoV9MQKBgQDwq9LHpV+clL0I8oeEdMZTkqmBQ1QuqT0d
-      G8R3xX9YrtKBLS1saNpvYVbncC94bKhsDE6B8pliN3cz+V/BGclvZXPTI3Dr6VAH
-      W1d2z4dN3xo0HBeJdpsdEdnHw62aZLghAd5MAVzgifNp1JyaCljdHBNfP2J/dSm6
-      YWfNlyjttwKBgHws7Kv6uTlVFvbQWOqBBxBmdEXkeZr4Le8CYknz2aTCM1tJioYo
-      LQCgpq5k/vfUsM7DpJPrHarlnphm/k00sLwMNQHTutmAKUQHto6Z3uHsbQuRvBbq
-      pW+LLI7CgieYVgXrGCN88XbeZn/key5X67T7KfhtQoakBjBDEZgo6T2BAoGBAO1e
-      qq+aXejTknZGrn5npkw7NM93FopHBS22e1oeAnH3S0t4wXpRGFAOU2ZE8az2jk6y
-      /KOSINIMHpe2d0i/JDuodkpihDdJkFMRNfzKxop5ZyDKLDS6NFbBimhKiOjkOe7k
-      JtoT5gTYSqmwtxv+5JJ/5GNm4sEPT66x722IjyeVAoGBAJ+CLSKrKvhGMNwdoNrn
-      RIbRvpntzNehItwULKBNCeRVOFCxI4Lu48uX3kMeIOeLjelcBcVUIvNGs6wiH2hH
-      8L9oVUa6mHCacsJzXA55MXjPLM7QomJeHPKJc0DeQdLza/DtKbDzd6kF5r+yHL1Q
-      jfglMgWpxuhEsg4GyHuR7tBn
-      -----END PRIVATE KEY-----
+      # YOUR CLOUDFLARE ORIGIN PRIVATE KEY HERE
+      # Paste the full PEM private key from Cloudflare SSL/TLS > Origin Server
+      # It should start with -----BEGIN PRIVATE KEY----- and end with -----END PRIVATE KEY-----
 
   # --- Portainer admin password file (prevents setup timeout) ---
   - path: /opt/sandbox/secrets/portainer_admin_password

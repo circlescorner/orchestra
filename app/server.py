@@ -8,6 +8,7 @@ import glob
 from pathlib import Path
 from datetime import datetime
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,9 +19,12 @@ import markdown
 BASE_DIR = Path(__file__).resolve().parent.parent
 SOURCES_DIR = BASE_DIR / "sources"
 
-# Config
-OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
-DO_TOKEN = os.environ.get("DO_API_TOKEN", "dop_v1_a52db71ffd69f8fb1c6626e05f72a3705eb301a72a4ae1f371289520b75a4e48")
+# Load .env from project root
+load_dotenv(BASE_DIR / ".env")
+
+# Config — reads from .env (via dotenv) or real environment variables
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+DO_TOKEN = os.environ.get("DIGITALOCEAN_API_TOKEN", "")
 
 app = FastAPI(title="Orchestra Control Panel")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), name="static")
@@ -57,7 +61,7 @@ def get_projects():
     return [
         {
             "name": "Infrastructure (fixitfixit)",
-            "repo": "circlescorner/fixitfixit",
+            "repo": "orchestra/fixitfixit",
             "status": "planning",
             "description": "Dev Sandbox on DigitalOcean — hub + workers + Caddy + auth",
             "phase": "Phase 1: Deploy",
@@ -65,7 +69,7 @@ def get_projects():
         },
         {
             "name": "Futility's SSOT Engine",
-            "repo": "circlescorner/MVP-FutilitySSOT",
+            "repo": "orchestra/MVP-FutilitySSOT",
             "status": "spec-complete",
             "description": "Factory knowledge management — capture, verify, publish truth",
             "phase": "Phase 1: Foundation",
@@ -73,19 +77,11 @@ def get_projects():
         },
         {
             "name": "Sandbox Network",
-            "repo": "circlescorner/sandbox",
+            "repo": "orchestra/sandbox",
             "status": "code-exists",
             "description": "Secure sandbox with FastAPI orchestrator + Docker isolation",
             "phase": "Merge into Infrastructure",
             "color": "#06b6d4",
-        },
-        {
-            "name": "neo-demo",
-            "repo": "Square-Tooth-Monekys/neo_demo",
-            "status": "exploring",
-            "description": "Work project — employee onboarding bot (joining team)",
-            "phase": "Explore & Learn",
-            "color": "#10b981",
         },
         {
             "name": "Orchestra (this)",
@@ -101,12 +97,12 @@ def get_projects():
 def get_ai_services():
     """Get AI service status."""
     return [
-        {"name": "Kilo Code", "status": "active", "role": "Orchestrator", "cost": "$0/mo (included)", "icon": "🤖"},
-        {"name": "OpenRouter", "status": "configured", "role": "AI Model Gateway", "cost": "~$20-30/mo", "icon": "🌐"},
-        {"name": "NVIDIA NIM", "status": "available", "role": "Free Bulk Tasks", "cost": "$0 (free tier)", "icon": "🟢"},
-        {"name": "DigitalOcean", "status": "configured", "role": "Infrastructure", "cost": "~$10/mo", "icon": "🌊"},
-        {"name": "Claude (via OR)", "status": "available", "role": "Complex Reasoning", "cost": "via OpenRouter", "icon": "🧠"},
-        {"name": "GPT-4 (via OR)", "status": "available", "role": "General Tasks", "cost": "via OpenRouter", "icon": "💬"},
+        {"name": "Kilo Code", "status": "active", "role": "Orchestrator", "cost": "Included", "icon": "🤖"},
+        {"name": "OpenRouter", "status": "configured", "role": "AI Model Gateway", "cost": "See BUDGET.md", "icon": "🌐"},
+        {"name": "NVIDIA NIM", "status": "available", "role": "Free Bulk Tasks", "cost": "See BUDGET.md", "icon": "🟢"},
+        {"name": "DigitalOcean", "status": "configured", "role": "Infrastructure", "cost": "See BUDGET.md", "icon": "🌊"},
+        {"name": "Claude (via OR)", "status": "available", "role": "Complex Reasoning", "cost": "See BUDGET.md", "icon": "🧠"},
+        {"name": "GPT-4 (via OR)", "status": "available", "role": "General Tasks", "cost": "See BUDGET.md", "icon": "💬"},
     ]
 
 
@@ -125,7 +121,7 @@ def get_master_plan():
         {"phase": 1, "name": "Infrastructure", "status": "pending", "tasks": [
             {"task": "Complete Cloudflare setup", "done": False},
             {"task": "Deploy minimal cloud-init to DO", "done": False},
-            {"task": "Verify circlescorner.xyz loads", "done": False},
+            {"task": "Verify glondor.xyz loads", "done": False},
             {"task": "Set up Portainer for container management", "done": False},
             {"task": "Web terminal (ttyd) accessible", "done": False},
         ]},
@@ -141,11 +137,7 @@ def get_master_plan():
             {"task": "Custom dashboard replacing Portainer", "done": False},
             {"task": "Mobile-responsive UI", "done": False},
         ]},
-        {"phase": 4, "name": "neo-demo Exploration", "status": "pending", "tasks": [
-            {"task": "Clone and analyze neo-demo codebase", "done": False},
-            {"task": "Understand architecture and tech stack", "done": False},
-            {"task": "Identify contribution opportunities", "done": False},
-        ]},
+
     ]
 
 

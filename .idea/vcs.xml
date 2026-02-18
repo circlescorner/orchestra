@@ -2,8 +2,5 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/sources/MVP-FutilitySSOT" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/sources/fixitfixit" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/sources/sandbox" vcs="Git" />
   </component>
 </project>

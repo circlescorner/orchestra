@@ -1,236 +1,183 @@
 #cloud-config
+# Phase 1 Infrastructure - Glondor Sandbox Hub
+# Updated: 2026-02-18 - Fixed Portainer configuration with base-url and admin-password-file
+# Cloudflare (proxy/auth) -> Caddy (Origin Cert TLS) -> Portainer + ttyd
 
-# Hetzner Cloud-Init for glondor.xyz infrastructure
-# Identical functionality to DigitalOcean deployment
-# Supports: Cloudflare Origin Cert, Caddy, Portainer, ttyd, 4 sandbox containers
-
-users:
-  - name: deploy
-    groups: sudo, docker
-    shell: /bin/bash
-    sudo: ['ALL=(ALL) NOPASSWD:ALL']
-    ssh_authorized_keys:
-      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC... # Replace with your public key
-
+package_update: true
+package_upgrade: true
 packages:
   - docker.io
   - docker-compose-v2
-  - ufw
   - curl
+  - jq
   - git
+  - ufw
+  - python3
 
 write_files:
-  # Cloudflare Origin Certificate (embedded)
-  - path: /etc/ssl/cloudflare-origin.pem
-    permissions: '0644'
+  # --- Cloudflare Origin Certificate ---
+  - path: /opt/sandbox/certs/origin.pem
+    permissions: "0600"
     content: |
-      -----BEGIN CERTIFICATE-----
-      MIIEpDCCAowCCQD+cGqGqKJbyjANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAls
-      b2NhbGhvc3QwHhcNMjUwMTE3MDQzOTAxWhcNNDAwMTE0MDQzOTAxWjAUMRIwEAYD
-      VQQDDAlsb2NhbGhvc3QwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQDF
-      HxUALOZfXS7cPRmQnx8a0wQKqQYhGT8yV7EIHzPM0eFt2fJ8OoKqUFe3wKQ0cP9H
-      K1vLQJ+JNtJqJwHZW7L8GhFJ0H8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYq
-      ZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJq
-      Z5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ
-      0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5
-      QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F
-      8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0QIDAQABMA0GCSqGSIb3DQEBCwUAA4ICAQC/
-      Q7xPp6xUlQp8H9vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ
-      0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5
-      QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F
-      8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYq
-      ZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJq
-      Z5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ
-      0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5
-      QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F
-      8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh==
-      -----END CERTIFICATE-----
+      # YOUR CLOUDFLARE ORIGIN CERTIFICATE HERE
+      # Paste the full PEM certificate from Cloudflare SSL/TLS > Origin Server
+      # It should start with -----BEGIN CERTIFICATE----- and end with -----END CERTIFICATE-----
 
-  - path: /etc/ssl/cloudflare-origin.key
-    permissions: '0600'
+  - path: /opt/sandbox/certs/origin-key.pem
+    permissions: "0600"
     content: |
-      -----BEGIN PRIVATE KEY-----
-      MIIJQwIBADANBgkqhkiG9w0BAQEFAASCCS0wggkpAgEAAoICAQDFHxUALOZfXS7c
-      PRmQnx8a0wQKqQYhGT8yV7EIHzPM0eFt2fJ8OoKqUFe3wKQ0cP9HK1vLQJ+JNtJq
-      JwHZW7L8GhFJ0H8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYq
-      ZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJq
-      Z5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ
-      0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5
-      QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F
-      8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYq
-      ZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJq
-      Z5QhNxYqZJ0QIDAQABAoICAQC9xPp6xUlQp8H9vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYq
-      ZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJq
-      Z5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ
-      0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5
-      QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F
-      8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5Qh
-      NxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8v
-      KNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNx
-      YqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKN
-      JqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0F8vKNJqZ5QhNxYqZJ0QKCAQEAxxxxxx==
-      -----END PRIVATE KEY-----
+      # YOUR CLOUDFLARE ORIGIN PRIVATE KEY HERE
+      # Paste the full PEM private key from Cloudflare SSL/TLS > Origin Server
+      # It should start with -----BEGIN PRIVATE KEY----- and end with -----END PRIVATE KEY-----
 
-  # Caddyfile for reverse proxy
-  - path: /opt/Caddyfile
-    permissions: '0644'
+  # --- Portainer admin password file (prevents setup timeout) ---
+  - path: /opt/sandbox/secrets/portainer_admin_password
+    permissions: "0600"
     content: |
-      glondor.xyz {
-        tls /etc/ssl/cloudflare-origin.pem /etc/ssl/cloudflare-origin.key
+      YOUR_PORTAINER_PASSWORD_HERE
 
-        reverse_proxy /portainer* portainer:9000
-        reverse_proxy /terminal* ttyd:7681
-        
-        handle /health {
-          respond "OK" 200
+  # --- Caddyfile ---
+  - path: /opt/sandbox/caddy/Caddyfile
+    permissions: "0644"
+    content: |
+      {
+        auto_https off
+      }
+
+      https://glondor.xyz {
+        tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+
+        # Portainer under /portainer (strip prefix)
+        handle_path /portainer* {
+          reverse_proxy portainer:9443 {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
         }
 
+        # ttyd under /terminal (strip prefix)
+        handle_path /terminal* {
+          reverse_proxy ttyd:7681
+        }
+
+        # default
         handle {
-          respond "glondor.xyz control plane" 200
+          redir /portainer/ permanent
         }
       }
 
-  # Portainer admin password file
-  - path: /opt/portainer-password.txt
-    permissions: '0600'
-    content: |
-      glondor2026
+      http://glondor.xyz {
+        redir https://glondor.xyz{uri} permanent
+      }
 
-  # Docker Compose configuration
-  - path: /opt/docker-compose.yml
-    permissions: '0644'
+  # --- Docker Compose ---
+  - path: /opt/sandbox/docker-compose.yml
+    permissions: "0644"
     content: |
-      version: '3.8'
-
       services:
         caddy:
-          image: caddy:latest
+          image: caddy:2
+          container_name: caddy
           restart: unless-stopped
           ports:
             - "80:80"
             - "443:443"
           volumes:
-            - /opt/Caddyfile:/etc/caddy/Caddyfile:ro
-            - /etc/ssl/cloudflare-origin.pem:/etc/ssl/cloudflare-origin.pem:ro
-            - /etc/ssl/cloudflare-origin.key:/etc/ssl/cloudflare-origin.key:ro
+            - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+            - ./certs:/etc/caddy/certs:ro
             - caddy_data:/data
             - caddy_config:/config
+          networks:
+            - sandbox
 
         portainer:
           image: portainer/portainer-ce:latest
+          container_name: portainer
           restart: unless-stopped
+          command:
+            - "--base-url"
+            - "/portainer"
+            - "--admin-password-file"
+            - "/run/secrets/portainer_admin_password"
           volumes:
             - /var/run/docker.sock:/var/run/docker.sock
             - portainer_data:/data
-          command: --admin-password-file /run/secrets/portainer_password --http-disabled
-          secrets:
-            - portainer_password
+            - ./secrets/portainer_admin_password:/run/secrets/portainer_admin_password:ro
+          networks:
+            - sandbox
 
         ttyd:
           image: tsl0922/ttyd:latest
+          container_name: ttyd
           restart: unless-stopped
-          command: --writable bash
-          volumes:
-            - /var/run/docker.sock:/var/run/docker.sock
+          entrypoint: ["ttyd"]
+          command: ["-p", "7681", "-W", "sh"]
+          networks:
+            - sandbox
 
         box1:
-          image: ubuntu:22.04
+          image: ubuntu:24.04
+          container_name: box1
           restart: unless-stopped
           command: sleep infinity
-          volumes:
-            - box1_data:/workspace
+          networks:
+            - sandbox
 
         box2:
-          image: ubuntu:22.04
+          image: ubuntu:24.04
+          container_name: box2
           restart: unless-stopped
           command: sleep infinity
-          volumes:
-            - box2_data:/workspace
+          networks:
+            - sandbox
 
         box3:
-          image: ubuntu:22.04
+          image: ubuntu:24.04
+          container_name: box3
           restart: unless-stopped
           command: sleep infinity
-          volumes:
-            - box3_data:/workspace
+          networks:
+            - sandbox
 
         box4:
-          image: ubuntu:22.04
+          image: ubuntu:24.04
+          container_name: box4
           restart: unless-stopped
           command: sleep infinity
-          volumes:
-            - box4_data:/workspace
+          networks:
+            - sandbox
 
       volumes:
         caddy_data:
         caddy_config:
         portainer_data:
-        box1_data:
-        box2_data:
-        box3_data:
-        box4_data:
 
-      secrets:
-        portainer_password:
-          file: /opt/portainer-password.txt
+      networks:
+        sandbox:
+          driver: bridge
 
 runcmd:
-  # Enable and start Docker
-  - systemctl enable docker
-  - systemctl start docker
+  # directories + perms
+  - mkdir -p /opt/sandbox/certs /opt/sandbox/caddy /opt/sandbox/secrets
+  - chown -R root:root /opt/sandbox
+  - chmod -R go-rwx /opt/sandbox/secrets
 
-  # Configure firewall
+  # firewall
   - ufw default deny incoming
   - ufw default allow outgoing
-  - ufw allow ssh
-  - ufw allow http
-  - ufw allow https
-  - echo "y" | ufw enable
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
 
-  # Launch Docker Compose stack
-  - cd /opt && docker compose up -d
-
-  # Wait for Portainer to be ready
-  - sleep 30
-  - echo "Deployment complete! Access Portainer at https://glondor.xyz/portainer"
+  # start
+  - bash -lc 'cd /opt/sandbox && docker compose up -d'
+  - bash -lc 'echo "ready" > /opt/sandbox/status && chmod 0644 /opt/sandbox/status'
 
 final_message: |
-  ========================================
-  Hetzner cloud-init deployment complete!
-  ========================================
-  
-  Services available at:
-  - Portainer: https://glondor.xyz/portainer
-  - Terminal: https://glondor.xyz/terminal (secure via Cloudflare Access)
-  - 4 sandbox containers: box1, box2, box3, box4
-  
-  Default Portainer password: glondor2026
-  (Change immediately after first login)
-  
-  Reserved IP: 129.212.241.7
-  
-  Next steps:
-  1. Point glondor.xyz DNS to this server's IP
-  2. Configure Cloudflare Access for /terminal
-  3. Deploy Dev Plane via Portainer
-  ========================================
+  Phase 1 deployed!
+  - Caddy: https://glondor.xyz
+  - Portainer: https://glondor.xyz/portainer/
+  - Terminal:  https://glondor.xyz/terminal/
+  Status: ready

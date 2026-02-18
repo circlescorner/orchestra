@@ -1,29 +1,45 @@
 # CONSOLIDATED MASTER PLAN
 ## The Orchestrated Future — All Projects Unified
 
-**Version**: 1.0 Final  
-**Date**: 2026-02-15  
-**Synthesized from**: 42 documents across 5 source repos  
-**Owner**: Madison (Glomdor)  
-**Cost**: $78-88/month (controlled)
+**Version**: 2.0  
+**Date**: 2026-02-17  
+**Synthesized from**: 42 documents across 5 source repos + 95-question alignment Q&A  
+**Owner**: The operator  
+**Cost**: $55-65/month (gateway) + $24-48/month (Dev Plane when running)
+
+---
+
+## Current Status (2026-02-17)
+
+| Phase | Name | Status |
+|-------|------|--------|
+| Phase 0 | Organize | ✅ COMPLETE |
+| Phase 1 | Infrastructure | ✅ COMPLETE — glondor.xyz live |
+| Phase 1b | Dev Plane | ⏳ IN PROGRESS — at DEPLOY.md Step 4a |
+| Phase 1c | Dev Environment | ⏳ PENDING |
+| Phase 2 | SSOT Engine | 🔒 BLOCKED — waiting on Dev Plane completion |
+
+> **Gate Rule**: Dev Plane must be 100% complete before SSOT work begins.
 
 ---
 
 ## EXECUTIVE SUMMARY
 
-After analyzing all documents, conversations, and handoffs, this plan consolidates **4 real projects** into **2 products** with **1 orchestration system** controlling everything. We eliminate duplicate concepts, scrap what doesn't work, and create an executable 9-phase roadmap.
+This plan consolidates **4 real projects** into **2 products** with **1 orchestration system** controlling everything. We eliminate duplicate concepts, scrap what doesn't work, and create an executable phased roadmap.
 
 ### The Two Products
 
-**Product 1: Dev Sandbox Hub** (formerly "fixitfixit")
-- **Purpose**: Always-on development platform on circlescorner.xyz
-- **Value**: Web-accessible dev environment, worker spawning, container management
-- **Status**: Phase 1 ready to deploy (cloud-init exists)
+**Product 1: Dev Plane** (formerly "fixitfixit" / "Dev Sandbox Hub")
+- **Purpose**: Cloud development factory — gateway + on-demand desktop rooms on glondor.xyz
+- **Value**: Web-accessible dev environment, room spawning, container management, embedded desktops
+- **Status**: Phase 1b in progress (DEPLOY.md Step 4a)
+- **SSOT relationship**: Dev Plane is the FACTORY that builds products. SSOT is a PRODUCT built by the factory.
 
 **Product 2: Futility's SSOT Engine** (formerly "MVP-FutilitySSOT")
 - **Purpose**: Conversation-to-code compiler with human approval gates
 - **Value**: Turn chat into versioned, audited, reversible Git commits
-- **Status**: Spec complete, needs Phase 1 infrastructure first
+- **Status**: Spec complete, blocked on Dev Plane completion
+- **Target users**: Factory mechanics ("5 seconds of patience")
 
 ### The One Orchestra (THIS PROJECT)
 
@@ -33,25 +49,24 @@ The meta-layer that orchestrates:
 - **DigitalOcean** for cloud infrastructure
 - **Cloudflare** for security/SSL
 - **GitHub** for version control
-- **Web Dashboard** (http://127.0.0.1:8080) for unified control
+- **Web Dashboard** for unified control
 
 ---
 
 ## CRITICAL DECISIONS (What We're Throwing Away)
 
-Based on overlap analysis from [`INVENTORY.md`](INVENTORY.md:1), these concepts are **SCRAPPED**:
-
-### ❌ Bad Ideas to Discard
+### ❌ Scrapped
 
 1. **Custom Git sync/backup system** — GitHub already does this
 2. **Custom deployment system** — Docker Compose + cloud-init work fine
 3. **Custom auth wizard** — Use Cloudflare Access (free, zero-trust, 10 min setup)
 4. **Custom dashboard first** — Use Portainer (free, proven) until infrastructure is stable
-5. **Authelia complexity** — Delay until Phase 2, use Cloudflare Access first
+5. **Authelia complexity** — Defer until later, use Cloudflare Access first
 6. **20+ repos with names like "asdf", "sandbox2"** — Archive them all
-7. **Building before infrastructure exists** — Phase 1 MUST work before Phase 2
+7. **Building before infrastructure exists** — Dev Plane MUST work before SSOT
+8. **Removed projects** — Not part of the plan
 
-### ✅ Good Ideas to Keep
+### ✅ Kept
 
 1. **OpenRouter as AI router** — One API key, 200+ models, built-in cost caps
 2. **NVIDIA NIM free tier** — 40 req/min for simple tasks (formatting, docs)
@@ -66,415 +81,335 @@ Based on overlap analysis from [`INVENTORY.md`](INVENTORY.md:1), these concepts 
 
 ## ARCHITECTURE OVERVIEW
 
+### Two-Machine Split: Gateway + On-Demand Dev Plane
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                   CLOUDFLARE (Free Tier)                     │
 │  - SSL/TLS (Full Strict with Origin Certs)                  │
 │  - Access (Zero Trust Email Auth)                           │
-│  - DDoS Protection                                           │
+│  - DDoS Protection                                          │
+│  - Wildcard DNS *.glondor.xyz                               │
 └──────────────────────────┬──────────────────────────────────┘
                            │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│          DIGITALOCEAN DROPLET (circlescorner.xyz)            │
-│  $8/mo Ubuntu 24.04 + $1.60/mo backups = $9.60/mo          │
-│                                                              │
-│  ┌────────────────────────────────────────────────────┐    │
-│  │  CADDY (Reverse Proxy)                             │    │
-│  │  - Origin Cert HTTPS                               │    │
-│  │  - Routes to Portainer/ttyd/boxes                  │    │
-│  └─┬──────────────────────────────────────────────────┘    │
-│    │                                                         │
-│  ┌─▼─────────────┐  ┌──────────────┐  ┌────────────────┐  │
-│  │ PORTAINER      │  │ ttyd         │  │ box1-4         │  │
-│  │ (Management)   │  │ (Terminal)   │  │ (Workspaces)   │  │
-│  └────────────────┘  └──────────────┘  └────────────────┘  │
-│                                                              │
-│  LATER: Futility's SSOT Flask app runs here                 │
-└──────────────────────────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    ORCHESTRA CONTROL PANEL                   │
-│  http://127.0.0.1:8080 (Local FastAPI Dashboard)           │
-│  - Manages all projects                                      │
-│  - Routes AI tasks via OpenRouter                           │
-│  - Controls DigitalOcean via API                            │
-│  - Browses 42 source documents                              │
-└───────┬──────────────────────┬──────────────────────────────┘
-        │                      │
-    ┌───▼────┐          ┌─────▼─────┐
-    │ Kilo   │          │ OpenRouter│
-    │ Code   │          │ (200+     │
-    │ MCP    │          │  models)  │
-    └────────┘          └───────────┘
+              ┌────────────┴────────────┐
+              ▼                         ▼
+┌──────────────────────────┐  ┌──────────────────────────────┐
+│  GATEWAY (Always-On)     │  │  DEV PLANE (On-Demand)       │
+│  glondor.xyz             │  │  Stronger machine             │
+│  ~$6/mo, 1cpu/1gb        │  │  $24-48/mo when running       │
+│                          │  │                               │
+│  ┌────────────────────┐  │  │  ┌─────────────────────────┐ │
+│  │ Caddy (proxy)      │  │  │  │ Apache Guacamole        │ │
+│  │ Cloudflare Access  │  │  │  │ (desktop gateway)       │ │
+│  │ Gateway Dashboard  │──┼──┤  │                         │ │
+│  │ Portainer          │  │  │  ├─────────────────────────┤ │
+│  │ ttyd (terminal)    │  │  │  │ Dev Plane Dashboard     │ │
+│  └────────────────────┘  │  │  │ Room lifecycle mgmt     │ │
+│                          │  │  │ Portainer               │ │
+│  app/ evolves into       │  │  │ ttyd                    │ │
+│  Gateway Dashboard       │  │  └─────────────────────────┘ │
+└──────────────────────────┘  │                               │
+                              │  devplane/ stays as           │
+                              │  Dev Plane Dashboard          │
+                              │                               │
+                              │  ┌─────────┐ ┌─────────┐     │
+                              │  │ Room 1  │ │ Room 2  │     │
+                              │  │ XFCE+   │ │ XFCE+   │     │
+                              │  │ XRDP    │ │ XRDP    │     │
+                              │  └─────────┘ └─────────┘     │
+                              └──────────────────────────────┘
+                                        │
+                                        ▼
+                              ┌──────────────────────────────┐
+                              │  ORCHESTRA CONTROL PANEL      │
+                              │  (Local or Gateway-hosted)    │
+                              │  - Manages all projects       │
+                              │  - Routes AI via OpenRouter   │
+                              │  - Controls DO via API        │
+                              └──────┬──────────┬─────────────┘
+                                     │          │
+                                 ┌───▼────┐ ┌───▼──────┐
+                                 │ Kilo   │ │OpenRouter│
+                                 │ Code   │ │(200+     │
+                                 │ MCP    │ │ models)  │
+                                 └────────┘ └──────────┘
 ```
+
+### Single-Page UX
+
+Both machines are managed from one interface. The Gateway Dashboard provides the entry point; when the Dev Plane is spun up, its dashboard becomes accessible through the gateway proxy.
+
+### Request Routing
+
+```
+User Browser
+  │
+  ├─ glondor.xyz/               → Gateway Dashboard (always-on)
+  ├─ glondor.xyz/devplane       → Dev Plane Dashboard (rooms + droplets)
+  ├─ glondor.xyz/guacamole/     → Guacamole client endpoint
+  ├─ glondor.xyz/portainer/     → Portainer UI
+  └─ glondor.xyz/terminal/      → ttyd web terminal
+```
+
+All routes go through Cloudflare Access → Caddy → appropriate service.
+
+### DNS / Routing Strategy
+
+| Type | Name | Value | Proxy |
+|------|------|-------|-------|
+| A | `@` | Gateway IP | ON |
+| A | `*` | Gateway IP | ON |
+
+Room subdomains (`room1.glondor.xyz`, etc.) resolve to the **gateway/control plane**, not directly to room droplets. Caddy routes to Guacamole, which connects to rooms over VPC. This means:
+- Single point of auth via Cloudflare Access
+- Room droplets need no public HTTPS/certs
+- Rooms can live in VPC with no public IP
 
 ---
 
-## THE 9 PHASES (Executable Roadmap)
+## THE PHASES (Executable Roadmap)
 
-### PHASE 0: ORGANIZE ✅ (COMPLETE)
+### PHASE 0: ORGANIZE ✅ COMPLETE
 
 **Goal**: Clean slate, agent system ready, every project has a home.
 
 **Completed**:
-- ✅ Created OpenRouter account (API key: `sk-or-v1-a5e84...`)
-- ✅ Created DigitalOcean account (token: `dop_v1_a52db...`)
+- ✅ Created OpenRouter account
+- ✅ Created DigitalOcean account
 - ✅ Configured Kilo Code MCP servers for OpenRouter + DigitalOcean
 - ✅ Cloned all source repos into `sources/` directory
-- ✅ Cataloged 42 documents in [`INVENTORY.md`](INVENTORY.md:1)
-- ✅ Created Orchestra Control Panel at http://127.0.0.1:8080
-- ✅ Verified all API connections (OpenRouter free tier, DigitalOcean active)
+- ✅ Cataloged 42 source documents
+- ✅ Created Orchestra Control Panel
+- ✅ Verified all API connections
 - ✅ Identified overlap/duplicates across repos
-- ✅ Created this consolidated master plan
-
-**Status**: Phase 0 is 100% complete
+- ✅ Created consolidated master plan
 
 ---
 
-### PHASE 1: INFRASTRUCTURE (Days 2-4) — NEXT UP
+### PHASE 1: INFRASTRUCTURE ✅ COMPLETE
 
-**Goal**: circlescorner.xyz loads in browser. Login works. Portainer visible.
+**Goal**: glondor.xyz loads in browser. Login works. Portainer visible.
 
-**Architecture Changes from Original Plan**:
-- ❌ ~~Authelia first~~ → ✅ Cloudflare Access first (simpler, faster)
-- ❌ ~~Custom Flask dashboard~~ → ✅ Portainer first (proven, free)
-- ❌ ~~570-line cloud-init~~ → ✅ ~150-line simplified version
+**Completed**:
+- ✅ Cloudflare configured with Origin Certs + Access
+- ✅ DigitalOcean droplet deployed with cloud-init
+- ✅ Caddy reverse proxy routing to services
+- ✅ Portainer, ttyd running
+- ✅ glondor.xyz accessible and authenticated
 
-**Steps**:
-
-1. **Check current state** (Establish ground truth)
-   - [ ] Is there a running droplet? Check DO panel
-   - [ ] Is circlescorner.xyz resolving? Try visiting
-   - [ ] Where is DNS pointed? (Namecheap panel)
-   - [ ] Is Cloudflare set up? (dash.cloudflare.com)
-   - [ ] Does Origin Cert exist?
-
-2. **Complete Cloudflare setup** (~15 min)
-   - [ ] dash.cloudflare.com → Add Site → circlescorner.xyz → Free plan
-   - [ ] Delete any existing DNS records
-   - [ ] Add A record: `@` → (Reserved IP) → Proxied ON
-   - [ ] Add A record: `*` → (Reserved IP) → Proxied ON
-   - [ ] Note the 2 Cloudflare nameservers
-   - [ ] Namecheap → circlescorner.xyz → Custom DNS → paste nameservers
-   - [ ] Cloudflare → SSL/TLS → Full (Strict)
-   - [ ] SSL/TLS → Origin Server → Create Certificate (15 years, RSA 2048)
-   - [ ] **SAVE BOTH cert and private key** (key shown only once!)
-   - [ ] Zero Trust → Access → Applications → Add
-     - Self-hosted: circlescorner.xyz
-     - Policy: "email-only"
-     - Action: Allow
-     - Include: Emails = somethingabstract@gmail.com
-
-3. **Deploy simplified infrastructure** (~5 min)
-   - [ ] Destroy any existing `sandbox-hub` droplet
-   - [ ] Create new droplet:
-     - Image: Ubuntu 24.04
-     - Size: s-1vcpu-1gb ($8/mo)
-     - Region: atl1 (Atlanta)
-     - User Data: paste cloud-init-phase1.yml
-     - Enable backups: Yes ($1.60/mo)
-   - [ ] Assign Reserved IP to droplet
-   - [ ] Wait 3-5 minutes for boot
-
-4. **Verify deployment** (~5 min)
-   - [ ] DO Console → `cat /opt/sandbox/status` (should say "ready")
-   - [ ] `docker ps` (should show caddy, portainer, ttyd, box1-4)
-   - [ ] Visit https://circlescorner.xyz
-   - [ ] Cloudflare Access login → email code → Portainer loads
-   - [ ] Test from iPhone (primary device)
-
-5. **Lock down and document** (~10 min)
-   - [ ] Commit working cloud-init to GitHub (fixitfixit repo)
-   - [ ] Update DEPLOYMENT.md with exact steps
-   - [ ] Tag: `git tag phase1-v1.0`
-   - [ ] Take DO snapshot (backup of known-good state)
-
-**Human effort**: ~45 minutes (clicking, pasting, verifying)  
-**Agent effort**: Kilo Code generates cloud-init, updates docs  
-**Cost**: $9.60/mo (droplet + backups)
-
-**Success criteria**: You can visit circlescorner.xyz from your iPhone, log in with email, and see Portainer.
+**Cost**: ~$6/mo (gateway droplet s-1vcpu-1gb + backups)
 
 ---
 
-### PHASE 1b: DEV PLANE UPGRADE ⬅️ NEW
+### PHASE 1b: DEV PLANE ⏳ IN PROGRESS
 
-**Goal**: Upgrade glondor.xyz from simple sandbox into a **Dev Plane Control Panel** that orchestrates multiple cloud instances with embedded desktop "rooms".
+**Goal**: Upgrade glondor.xyz from simple gateway into a **Dev Plane** that orchestrates multiple cloud instances with embedded desktop "rooms".
 
-**Full spec**: [`plans/DEV-PLANE-ARCHITECTURE.md`](plans/DEV-PLANE-ARCHITECTURE.md), [`plans/DEV-PLANE-UI-SPEC.md`](plans/DEV-PLANE-UI-SPEC.md), [`plans/DEV-PLANE-BUILD-PLAN.md`](plans/DEV-PLANE-BUILD-PLAN.md)
+**Current position**: [`devplane/DEPLOY.md`](devplane/DEPLOY.md) Step 4a
 
-**Sub-phases**:
+#### Architecture Summary
 
-1. **Dashboard + Droplet Management**
-   - [ ] Upgrade control plane to s-2vcpu-2gb
-   - [ ] Add PostgreSQL for persistent state
-   - [ ] Extend FastAPI dashboard with droplet CRUD via DO API
-   - [ ] Add Tailwind CSS + HTMX for dynamic UI
-   - [ ] Build droplet manager page with cost tracking
+- **Apache Guacamole** chosen over Kasm Workspaces:
+  - Free and unlimited (no session caps)
+  - Lightweight (~256MB RAM on control plane)
+  - Cloud-agnostic (works with DO now, Hetzner later)
+  - Real VMs with full persistence (not ephemeral containers)
+  - Native HTML5 iframe embedding
+- **All traffic through control plane** — single auth point, rooms have no public IP
+- **Room lifecycle**: Spawn via DO API → cloud-init provisions Ubuntu+XFCE+XRDP → auto-register in Guacamole → embed in dashboard iframe
+- **Security**: Cloudflare Access → Caddy → Guacamole auth tied to session → rooms in VPC only
 
-2. **Guacamole Installation**
-   - [ ] Add guacd + guacamole containers to docker-compose
-   - [ ] Configure Caddy route for `/guacamole/`
-   - [ ] Set up header-based auth via Cloudflare Access
-   - [ ] Test manual RDP/VNC connection
+#### Build Plan
 
-3. **Room Spawning**
-   - [ ] Create room cloud-init template (Ubuntu + XFCE + XRDP)
-   - [ ] Build room management API (spawn/list/destroy)
-   - [ ] Auto-register rooms in Guacamole on creation
-   - [ ] Build Room Manager UI page
+| Sub-Phase | Goal | Key Deliverable |
+|-----------|------|-----------------|
+| 1b.1 Dashboard + Droplet Mgmt | Extend FastAPI with droplet CRUD via DO API. **Note**: extends existing `devplane/app/main.py` and `devplane/app/templates/dashboard.html` — not a new app. | Spawn/destroy droplets from UI |
+| 1b.2 Guacamole | Add guacd + guacamole containers (two containers: `guacd` daemon + `guacamole` web app communicating over internal Docker network), Caddy route proxying the web app, header auth | Manual RDP/VNC connection works |
+| 1b.3 Room Spawning | Room cloud-init template (uses cloud-init with XFCE desktop + VNC server, adapted from `cloud-init-hetzner.yml`), room management API, auto-register in Guacamole | Click "Spawn Room" → desktop appears |
+| 1b.4 Room Viewing | Grid/Tabs/Focus layouts, iframe embedding, clipboard sharing | See 2+ desktops side-by-side in browser |
+| 1b.5 Budget Controller | Add budget enforcement module that reads caps from [`BUDGET.md`](BUDGET.md), blocks API calls that would exceed caps, tracks spend in database, displays real-time spend vs caps in dashboard | Budget enforcement + cost tracking |
+| 1b.6 Dry-Run Validation | Add dry-run validation step to chapter workflow. Each chapter gets a Dry-Run section that verifies prerequisites before marking as READY. | Chapters validated before execution |
 
-4. **Room Viewing (Embedded Desktops)**
-   - [ ] Build Room Viewer page with Grid/Tabs/Focus layouts
-   - [ ] Embed Guacamole HTML5 client in iframes
-   - [ ] Add wildcard subdomain routing (room*.glondor.xyz)
-   - [ ] Handle clipboard sharing and resize
+#### UI Spec Summary
 
-5. **Multi-Cloud (Hetzner)**
-   - [ ] Abstract CloudProvider interface
-   - [ ] Add Hetzner Cloud API integration
-   - [ ] WireGuard tunnel for cross-cloud room connectivity
-   - [ ] Per-provider cost breakdown in UI
+- **Tech stack**: FastAPI + Jinja2 + HTMX + Alpine.js + Tailwind CSS (CDN)
+- **Key pages**: Dashboard (`/`), Room Manager (`/rooms`), Room Viewer (`/rooms/view`), Droplet Manager (`/droplets`), Settings (`/settings`)
+- **Layout modes**: Grid (2-4 rooms), Tabs (4+ rooms), Focus (single room fullscreen)
+- **HTMX pattern**: Server-rendered partials, 5s polling for status, no heavy JS framework
+- **Responsive**: Desktop grid → Tablet tabs → Mobile focus-only
 
-**Key decisions**:
-- ✅ Apache Guacamole over Kasm (free, lightweight, cloud-agnostic)
-- ✅ All traffic through control plane (single auth point, rooms have no public IP)
-- ✅ Extend existing FastAPI dashboard (not rebuild)
-- ✅ HTMX + Alpine.js (no heavy JS framework needed)
+#### Tracked Tasks
 
-**Cost**: Control plane ~$27/mo + per-room costs (see architecture doc)
+- [ ] Complete DEPLOY.md Step 4a onward
+- [ ] MCP server repair (configure OpenRouter routing profiles + MCP for Kilo Code; enable human-gated escalation to Claude Opus 4.6 if available)
+- [ ] Sub-phases 1b.1 through 1b.6 as listed above
+
+**Cost**: Control plane ~$18-27/mo + per-room costs ($24-48/mo per room when running)
 
 **Success criteria**: Spawn a desktop room from glondor.xyz, see it appear in the UI, click to view the desktop embedded in the browser.
 
 ---
 
-### PHASE 1c: DEV ENVIRONMENT (moved from old Phase 1b)
+### PHASE 1c: DEV ENVIRONMENT ⏳ PENDING
 
-**Goal**: Develop from browser. Web terminal accessible.
+**Goal**: Develop from browser. Web terminal accessible. Full dev toolchain.
 
 **Steps**:
 - [ ] Access ttyd via glondor.xyz/terminal
 - [ ] Install dev tools (Node, Python, Git, tmux)
 - [ ] Clone repos onto droplet
 - [ ] Set up tmux for persistent sessions
+- [ ] MCP server repair — configure custom routing profiles, verify OpenRouter + DigitalOcean MCP integrations, and document how to switch routing to locally hosted models on Dev Plane rooms
 - [ ] Verify: edit code, run tests, commit from browser
 
-**Cost**: $0 (uses existing droplet)
+**Cost**: $0 (uses existing infrastructure)
+
+> **Gate**: Phase 1b + 1c must be 100% complete before Phase 2 begins.
 
 ---
 
-### PHASE 2: FUTILITY'S SSOT MVP
+### PHASE 2: FUTILITY'S SSOT ENGINE
 
-**Goal**: Working minimal SSOT system. Prove the core idea.
+**Goal**: First deployable SSOT system. The full product — not a simplified MVP.
 
-**What MVP Actually Is**:
-- Web UI where you type a change request in English
-- AI interprets it into a code patch
-- You see the patch (the sacred confirm screen)
-- Approve → committed to Git with audit trail
+**SSOT ≠ Dev Plane** — SSOT is a PRODUCT built by the Dev Plane factory. The Dev Plane is the workshop; SSOT is what gets built in it.
+
+**Target users**: Factory mechanics with "5 seconds of patience" — the UI must be fast, obvious, and forgiving.
+
+#### First Deployable Version
+
+The core pipeline that proves the concept end-to-end:
+
+```
+User Chat → AI Interpret → Show Patch → Confirm? → Git PR → Truth
+```
+
+**Includes in first version**:
+- Web UI: type a change request in English
+- AI interprets into a code patch (via OpenRouter)
+- Sacred confirm screen shows the diff
+- Approve → committed to Git with full audit trail
 - Reject → logged and discarded
+- GitHub PR workflow for human review
 
-**What MVP Is NOT** (these are Phase 5+):
-- ❌ Confidence levels
-- ❌ Panel review
-- ❌ Bot swarm
-- ❌ Protected zones
-- ❌ Manager PIN workflows
+#### Full SSOT Spec (phased rollout)
+
+| Sub-Phase | Scope |
+|-----------|-------|
+| 2a: Core Pipeline | Chat → patch → confirm → Git PR → truth pipeline. **5-step pipeline**: (1) Chat input, (2) AI generates patch, (3) Confirm screen review, (4) Git PR creation, (5) Merge to truth. App lives in `ssot/` directory, uses FastAPI + HTMX + Tailwind CSS, Git backend via GitPython. |
+| 2b: Confidence & Review | Confidence scoring: **C0** = lowest (AI guessing, requires full human review), **C1** = low (AI somewhat confident, human review recommended), **C2** = medium (AI confident, panel review for changes), **C3** = highest (auto-approve with audit trail). Risk flags for C2+ changes. |
+| 2c: Protection & Audit | Protected zones enforcement (require manager PIN — numeric code), budget tracking, manager PIN workflow. Audit trail logs every change attempt with timestamp/user/confidence level/approval status. |
+| 2d: Advanced Input | Voice input, photo input (LATER — not in first deployable) |
+| 2e: Bot Services | **Explicitly experimental/flexible.** Start with ONE bot (health check) and build the plugin framework around it. Bot plugin interface: abstract Python class with `run()`, `configure()`, `status()` methods. Future bots: frontdesk, ingestor, evaluators, orchestrator. |
 
 **Tech Stack**:
-- Flask app on droplet (runs in container)
+- FastAPI app on droplet (runs in container)
 - OpenRouter API for interpretation
 - Git CLI for commits
-- SQLite for audit log
+- PostgreSQL for audit log + state
 - GitHub PRs for human review
 
-**Pipeline** (simplified):
-```
-User Chat → OpenRouter Interpret → Show Patch → Approve? → Git PR → Truth
-```
-
-**Steps**:
-1. [ ] Create Flask app skeleton
-2. [ ] Add chat interface (simple textarea + submit)
-3. [ ] Integrate OpenRouter `cheap_chat` tool (via MCP or direct API)
-4. [ ] Parse chat into patch proposal
-5. [ ] Show diff in confirm screen
-6. [ ] On approval: create Git PR via gh CLI
-7. [ ] On rejection: log to SQLite, show to user
-8. [ ] End-to-end test: chat → patch → PR → merge
-
-**Human effort**: ~15 hours (development)  
-**Agent effort**: Kilo Code writes most code  
-**Cost**: $0 additional (uses existing droplet, OpenRouter API ~$5-10)
+**What is explicitly LATER**:
+- ❌ Voice/photo input (Phase 2d, not first deployable)
+- ❌ Bot swarm (Phase 2e, experimental)
+- ❌ Knowledge graph (Phase 3+)
+- ❌ Obsidian integration (Phase 3+)
 
 ---
 
-### PHASE 3: AUTH UPGRADE (Week 3-4)
+### PHASE 3: HARDENING & EXPANSION
 
-**Goal**: Add Authelia + 2FA + Face ID as upgrade (Cloudflare Access remains fallback).
+**Goal**: Security hardening, auth upgrade, advanced features.
 
-**Why delayed from Phase 1**:
-- Cloudflare Access gets you 80% of the value in 10 minutes
-- Authelia is complex (password hashing, TOTP, WebAuthn)
-- Previous attempts failed due to Authelia config issues
-- Better to prove infrastructure first
-
-**Steps**:
-- [ ] Add Authelia container to docker-compose.yml
-- [ ] Configure Authelia with real Argon2 password hashing
-- [ ] Add TOTP enrollment UI
-- [ ] Add WebAuthn (Face ID) enrollment
-- [ ] Keep Cloudflare Access as fallback
-
-**Human effort**: ~4 hours  
-**Cost**: $0 (same droplet)
+| Sub-Phase | Scope |
+|-----------|-------|
+| 3a: Auth Upgrade | Authelia + 2FA + Face ID (Cloudflare Access remains fallback) |
+| 3b: Cloudflare Hardening | WAF rules, rate limiting, IP allowlisting, DDoS tuning |
+| 3c: Database & Persistence | PostgreSQL + pgvector for audit logs, proposals, votes, knowledge |
+| 3d: SSOT Expansion | Knowledge graph (uses D3.js or vis.js for visualization), Obsidian export (generates markdown with [[wiki-links]]), cross-source verification, contradiction detection |
+| 3e: Multi-Cloud (Hetzner) | Abstract `CloudProvider` Python class with concrete implementations for DO and Hetzner. WireGuard tunnels connect Hetzner rooms to DO control plane. Spawn rooms on DO or Hetzner from same UI. |
 
 ---
 
-### PHASE 4: WORKER SPAWNING (Week 4+)
+### PHASE 4: SELF-BUILDING SYSTEM (Long-Term Vision)
 
-**Goal**: Dashboard can spawn ephemeral workers for batch tasks.
+**Goal**: The system starts building itself.
 
-**Use case**: User clicks "Analyze all docs" → spawns $6/hr GPU droplet → runs job → self-destructs.
+> **Note**: This is a RESEARCH/DESIGN phase, not full implementation. Focus on architecture document + proof-of-concept (stale entry detection).
 
-**Steps**:
-- [ ] DigitalOcean API integration (already have MCP server!)
-- [ ] "Spawn Worker" button in dashboard
-- [ ] Worker cloud-init template (Tailscale, pull job, self-destruct)
-- [ ] Worker lifecycle management (TTL sweeper)
-- [ ] Cost tracking on dashboard
-
-**Human effort**: ~8 hours  
-**Cost**: Pay-per-use workers (e.g., $0.10 for 1-min job on $6/hr instance)
-
----
-
-### PHASE 5: ADVANCED SSOT (Month 2)
-
-**Goal**: Full compiler pipeline with confidence scoring, panel review, protected zones.
-
-**Components**:
-- [ ] Stage 1 (Interpret): LLM produces PatchProposal
-- [ ] Stage 2 (Gate): Confidence scoring (C0-C3), risk flags
-- [ ] Stage 3 (Fit): Sandbox apply, lint, tests
-- [ ] Stage 4 (Execute): Deterministic PatchOps application
-- [ ] Panel Review for high-risk changes (C2+)
-- [ ] Protected zones enforcement
-- [ ] Budget tracking and escalation consent
-- [ ] Manager PIN workflow
-- [ ] Comprehensive audit trail
-
-**Human effort**: ~30 hours  
-**Cost**: $0 (uses existing droplet + OpenRouter)
-
----
-
-### PHASE 6: DATABASE & PERSISTENCE (Month 2-3)
-
-**Goal**: PostgreSQL + pgvector for audit logs, proposals, votes.
-
-**Steps**:
-- [ ] Deploy PostgreSQL + pgvector on separate droplet (or managed DB)
-- [ ] Tailscale networking between hub and DB
-- [ ] Automated backups
-- [ ] Schema for captures, proposals, votes, audit logs
-- [ ] Dashboard integration (job history, audit trail)
-
-**Human effort**: ~6 hours  
-**Cost**: $15/mo (managed PostgreSQL) or $6/mo (self-hosted droplet)
-
----
-
-### PHASE 7: BOT SERVICES (Month 3)
-
-**Goal**: Deploy containerized bot stubs (frontdesk, ingestor, evaluators).
-
-**Bots** (from original spec):
-- **Frontdesk** — intake, triage, route
-- **Ingestor** — parse, chunk, embed
-- **Evaluators** — score confidence, detect contradictions
-- **Orchestrator** — job scheduling, budget enforcement
-
-**Steps**:
-- [ ] Service contracts defined (what each bot accepts/returns)
-- [ ] Toggle system (enable/disable per bot)
-- [ ] Queue system (job scheduling)
-- [ ] Basic audit logging
-
-**Human effort**: ~20 hours  
-**Cost**: $0 (uses existing resources, maybe +$6/mo for 1 more droplet if needed)
-
----
-
-### PHASE 8: CLOUDFLARE HARDENING (Month 3-4)
-
-**Goal**: Lock down security, optimize performance.
-
-**Steps**:
-- [ ] WAF rules (block bad bots)
-- [ ] Rate limiting at Cloudflare edge
-- [ ] IP allowlisting for admin paths
-- [ ] DDoS protection tuning
-- [ ] Page rules for caching static assets
-- [ ] Optimize for iPhone (primary device)
-
-**Human effort**: ~4 hours  
-**Cost**: $0 (free Cloudflare tier)
-
----
-
-### PHASE 9+: SSOT EXPANSION (Month 4+)
-
-**Goal**: Knowledge graph, Obsidian integration, self-building system.
-
-**Future vision**:
 - SSOT repository (approved truth content)
 - Proposed truth repository (overlay/patches)
 - Book repository (wiki derived from SSOT)
-- Obsidian vault integration
-- Knowledge graph exploration
-- Cross-source verification
-- Contradiction detection
-- **The system starts building itself**
+- **The system starts building itself** — institutional memory compiler that outlives individuals
 
-**This is the long-term vision** — institutional memory compiler that outlives individuals.
+---``
 
----
+## COST MODEL
 
-## COST BREAKDOWN (Monthly)
+### Gateway (Always-On) — ~$6/mo
+
+| Service | Purpose | Cost |
+|---------|---------|------|
+| Gateway Droplet | s-1vcpu-1gb | $6.00 |
+| Backups | Weekly snapshots | ~$1.20 |
+| Reserved IP | Persist through rebuilds | $0 (free with droplet) |
+| Cloudflare | SSL + Access + DNS | $0 |
+| **Subtotal** | | **~$7.20/mo** |
+
+### Dev Plane (On-Demand) — $24-48/mo when running
+
+| Service | Purpose | Cost |
+|---------|---------|------|
+| Dev Plane Droplet | s-2vcpu-2gb (control plane) | $18.00/mo |
+| Backups | | $3.60/mo |
+| Reserved IP | | $5.00/mo |
+| **Subtotal** | | **~$26.60/mo** |
+
+### Per Room (On-Demand)
+
+| Size | Monthly (always-on) | Hourly |
+|------|-------------------|--------|
+| s-2vcpu-4gb | $24.00 | $0.036 |
+| s-4vcpu-8gb | $48.00 | $0.071 |
+
+### Example Scenarios
+
+| Scenario | Monthly Cost |
+|----------|-------------|
+| Gateway only (idle) | ~$7 |
+| Gateway + Dev Plane, no rooms | ~$34 |
+| Gateway + Dev Plane + 1 room (4hrs/day) | ~$38 |
+| Gateway + Dev Plane + 2 rooms (4hrs/day each) | ~$42 |
+
+### AI / Service Costs
 
 | Service | Purpose | Cost |
 |---------|---------|------|
 | Claude Pro | Planning (existing) | $20 |
-| ~~ChatGPT Plus~~ | ~~Backup~~ (CAN CUT) | ~~$20~~ → $0 |
-| ~~X Premium~~ | ~~Grok~~ (CAN CUT) | ~~$8~~ → $0 |
 | OpenRouter | AI routing (capped) | $20-30 |
 | NVIDIA NIM | Bulk tasks | $0 (free tier) |
-| DigitalOcean | Droplet + backups | $9.60 |
-| Cloudflare | SSL + Access | $0 |
-| **TOTAL** | | **$49.60-59.60/mo** |
+| **Subtotal** | | **$40-50/mo** |
 
-**Potential savings**: Cut ChatGPT Plus + X Premium = **save $28/mo**
+### Budget Caps
 
-**Budget caps**:
-- Daily: $5 max
-- Weekly: $25 max
-- Monthly: $100 max (OpenRouter + all API costs)
-- Any single action >$0.50: requires approval
+**Budget Authority**: See [`BUDGET.md`](BUDGET.md) for current budget caps and spending limits. Any single action >$0.50 requires human approval.
+
+### Multi-Cloud Savings (Future — Hetzner)
+
+Hetzner rooms ~40% cheaper for equivalent specs:
+- CX21 (2vCPU/4GB): €4.85/mo vs DO $24/mo
 
 ---
 
 ## MODEL ROUTING STRATEGY
-
-From [`CLAUDE-MASTER.md`](sources/claude-handoff-4/CLAUDE-MASTER.md:1) and OpenRouter MCP server:
 
 ```javascript
 // Automatic cost-based routing
 simple    → anthropic/claude-3.5-haiku     ($0.001/req) or NVIDIA NIM (free)
 standard  → openai/gpt-4o-mini             ($0.003/req)
 complex   → anthropic/claude-3.5-sonnet    ($0.02/req)
+premium   → claude-opus-4.6 (human-gated; OpenRouter or direct, if available)
 emergency → claude-direct-api              (use sparingly)
 ```
 
@@ -483,16 +418,9 @@ emergency → claude-direct-api              (use sparingly)
 - **Standard** (code gen, debugging, refactoring) → GPT-4o-mini
 - **Complex** (architecture, multi-file, planning) → Sonnet
 
-**Savings example** (analyzing 42 docs):
-- Without routing: 42 × $0.02 (Sonnet) = $0.84
-- With routing: 42 × $0.001 (Haiku) = $0.042
-- **95% savings**
-
 ---
 
 ## GIT WORKFLOW
-
-From [`CLAUDE-MASTER.md`](sources/claude-handoff-4/CLAUDE-MASTER.md:53):
 
 ```
 BRANCHING:
@@ -508,7 +436,7 @@ COMMITS:
 PULL REQUESTS:
 - Create PR from feature branch to main
 - PR description: what changed, why, how to test
-- Madison approves all PRs
+- The owner approves all PRs
 ```
 
 **Kilo Code handles all Git commands** — you just say "commit this" and approve.
@@ -516,8 +444,6 @@ PULL REQUESTS:
 ---
 
 ## PRIME DIRECTIVES (Non-Negotiable)
-
-From [`00-MASTER-SPEC.md`](sources/claude-handoff-5/00-MASTER-SPEC.md:44):
 
 | ID | Directive | Meaning |
 |----|-----------|---------|
@@ -533,8 +459,6 @@ From [`00-MASTER-SPEC.md`](sources/claude-handoff-5/00-MASTER-SPEC.md:44):
 
 ## DECISION FRAMEWORK
 
-From [`02-PLAN-OF-ACTION.md`](sources/claude-handoff-5/02-PLAN-OF-ACTION.md:215):
-
 Before starting any new work:
 
 1. **Does it violate a Prime Directive?** → Don't do it.
@@ -548,7 +472,7 @@ Before starting any new work:
 
 ## EMERGENCY PROCEDURES
 
-### If circlescorner.xyz goes down:
+### If glondor.xyz goes down:
 1. Check DigitalOcean → is droplet running?
 2. If not, create new droplet from snapshot
 3. Reassign Reserved IP
@@ -571,52 +495,29 @@ Before starting any new work:
 
 ---
 
-## WHAT HAPPENS NEXT
-
-### Right Now (Tonight)
-- ✅ Phase 0 complete (orchestration set up)
-- ✅ MCP servers configured
-- ✅ Dashboard running
-- ✅ All APIs verified
-
-### Tomorrow
-- **Phase 1**: Deploy infrastructure
-  - Set up Cloudflare (15 min clicking)
-  - Deploy droplet (5 min paste cloud-init)
-  - Verify from iPhone (5 min)
-  - Total: ~45 minutes
-
-### This Week
-- **Phase 1b**: Dev environment in browser
-  - Access terminal, install tools, clone repos
-  - Total: ~1 hour
-
-### Next Week
-- **Phase 2**: Futility's SSOT MVP
-  - Chat interface, patch proposal, confirm screen, Git PR
-  - Total: ~15 hours
-
-### Month 2+
-- Phases 3-9: Auth upgrade, workers, advanced SSOT, database, bots, hardening, expansion
-
----
-
 ## SUCCESS METRICS
 
-### Phase 1 Success
-- ✅ circlescorner.xyz loads on iPhone
+### Phase 1 ✅
+- ✅ glondor.xyz loads on iPhone
 - ✅ Cloudflare Access login works
 - ✅ Portainer visible and functional
-- ✅ Containers running (caddy, portainer, ttyd, box1-4)
+- ✅ Containers running
 - ✅ Deployment reproducible from cloud-init
 
-### Phase 2 Success
-- ✅ Type chat message → see patch proposal
-- ✅ Approve patch → Git PR created
-- ✅ Reject patch → logged to audit
-- ✅ End-to-end: chat → PR → merge → truth
+### Phase 1b (Dev Plane)
+- [ ] Spawn a desktop room from glondor.xyz UI
+- [ ] See room appear with status updates
+- [ ] Click to view desktop embedded in browser
+- [ ] Manage rooms (create/destroy) from single interface
 
-### Long-Term Success
+### Phase 2 (SSOT)
+- [ ] Type chat message → see patch proposal
+- [ ] Approve patch → Git PR created
+- [ ] Reject patch → logged to audit
+- [ ] End-to-end: chat → PR → merge → truth
+- [ ] Confidence scoring operational (C0-C3)
+
+### Long-Term
 - ✅ No more redesigning
 - ✅ No more starting over
 - ✅ Incremental shipping
@@ -625,30 +526,7 @@ Before starting any new work:
 
 ---
 
-## WHAT WE'RE NOT BUILDING
-
-Based on analysis of all 42 documents, these ideas are **out of scope** or **deferred**:
-
-### Out of Scope (Don't Build)
-- ❌ Custom Git sync/backup system (GitHub does this)
-- ❌ Custom deployment orchestrator (cloud-init works)
-- ❌ Custom auth wizard (Cloudflare Access is simpler)
-- ❌ Custom container runtime (Docker works)
-- ❌ Custom CI/CD pipeline (GitHub Actions exists)
-
-### Deferred to Future Phases
-- 🔶 Authelia + Face ID (Phase 3, not Phase 1)
-- 🔶 Custom Flask dashboard (Phase 4, not Phase 1)
-- 🔶 Confidence scoring (Phase 5, not MVP)
-- 🔶 Panel review (Phase 5, not MVP)
-- 🔶 Bot swarm (Phase 7, not MVP)
-- 🔶 Knowledge graph (Phase 9+, not MVP)
-
----
-
 ## THE PHILOSOPHY (Why This Matters)
-
-From [`00-MASTER-SPEC.md`](sources/claude-handoff-5/00-MASTER-SPEC.md:22):
 
 > **The Problem**: Chat is treated as truth, decisions happen informally, knowledge drifts, history is fragmented, authority is unclear.
 
@@ -660,46 +538,43 @@ From [`00-MASTER-SPEC.md`](sources/claude-handoff-5/00-MASTER-SPEC.md:22):
 
 ---
 
-## FILES CREATED
+## DEPRECATED / SUPERSEDED
 
-### Orchestration System (This Project)
-- [`INVENTORY.md`](INVENTORY.md:1) — Analysis of 42 documents + overlap detection
-- [`SETUP-COMPLETE.md`](SETUP-COMPLETE.md:1) — MCP servers, dashboard, API setup guide
-- [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md:1) — This file (consolidated executable roadmap)
-- [`app/server.py`](app/server.py:1) — FastAPI dashboard with OpenRouter/DO proxies
-- [`app/templates/`](app/templates/base.html:1) — Web UI (Dashboard, Documents, Plan, AI Services)
-- MCP servers at `C:\Users\MM00051940\AppData\Roaming\Kilo-Code\MCP\`
+The following have been archived or superseded by this plan:
 
-### Infrastructure Project (fixitfixit → Dev Sandbox Hub)
-- cloud-init-phase1.yml — Automated deployment config
-- DEPLOYMENT.md — Step-by-step deployment guide
-- README.md — Project overview
+| Item | Status | Replaced By |
+|------|--------|-------------|
+| Old domain references | SUPERSEDED | `glondor.xyz` |
+| "Dev Sandbox Hub" naming | SUPERSEDED | "Dev Plane" |
+| Removed external projects | REMOVED | Not part of plan |
+| 570-line cloud-init | SUPERSEDED | Simplified cloud-init + [`devplane/docker-compose.yml`](devplane/docker-compose.yml) |
+| 13-phase SSOT roadmap | COMPRESSED | 5 sub-phases within Phase 2 |
+| Kasm Workspaces consideration | DECIDED | Apache Guacamole chosen |
+| Authelia-first auth strategy | DEFERRED | Cloudflare Access first, Authelia in Phase 3a |
+| Custom Flask dashboard first | DEFERRED | Portainer first, then FastAPI+HTMX dashboard |
+| `sources/sandbox/` orchestrator | ARCHIVED | Superseded by `devplane/` |
+| `sources/fixitfixit/` | ARCHIVED | Concepts absorbed into Dev Plane |
 
-### SSOT Project (MVP-FutilitySSOT → Futility's SSOT Engine)
-- 00-MASTER-SPEC.md — System specification
-- 02-PLAN-OF-ACTION.md — Implementation plan
-- CLAUDE.md — Agent instructions
+Archived source materials remain in `sources/` for reference. Plan documents archived in `plans/`.
 
 ---
 
-## NEXT IMMEDIATE ACTION
+## FILES & PROJECT STRUCTURE
 
-**To continue now**, execute Phase 1:
+### Orchestration System (This Project — `orchestra/`)
+- [`MASTER-PLAN-FINAL.md`](MASTER-PLAN-FINAL.md) — This file (single source of truth for the project)
+- [`BUILDERS-MANIFESTO.md`](BUILDERS-MANIFESTO.md) — Operating contract for builders
+- [`CHANGE-LOG.md`](CHANGE-LOG.md) — Change and decision history
+- `ALIGNMENT-PLAN.md` (see orchestra-archive for historical reference) — 95-question alignment Q&A
+- `ORCHESTRATION-FRAMEWORK.md` (see orchestra-archive for historical reference) — Kilo Code orchestration patterns
+- [`app/server.py`](app/server.py) — Gateway Dashboard (FastAPI)
+- [`app/templates/`](app/templates/base.html) — Gateway Web UI
 
-1. Open DigitalOcean panel
-2. Open Cloudflare dashboard
-3. Open Namecheap domain manager
-4. Follow Phase 1 checklist (45 minutes total)
-5. Deploy circlescorner.xyz
-6. Verify from iPhone
-7. Tag and snapshot
-
-**To continue later**, restart VS Code to load MCP servers, then:
-
-```text
-Use get_account to show my DigitalOcean status
-Use cheap_chat to help me complete Phase 1
-```
+### Dev Plane (`devplane/`)
+- [`devplane/README.md`](devplane/README.md) — Dev Plane application docs
+- [`devplane/DEPLOY.md`](devplane/DEPLOY.md) — Dev Plane deployment guide
+- [`devplane/docker-compose.yml`](devplane/docker-compose.yml) — Container orchestration
+- [`devplane/app/main.py`](devplane/app/main.py) — Dev Plane Dashboard (FastAPI)
 
 ---
 
@@ -707,16 +582,39 @@ Use cheap_chat to help me complete Phase 1
 
 This plan consolidates:
 - ✅ 42 documents analyzed
+- ✅ 95 alignment questions answered
 - ✅ 8 overlapping concepts resolved
 - ✅ 4 projects unified into 2 products
 - ✅ 1 orchestration system coordinating everything
-- ✅ 9 executable phases with clear success criteria
-- ✅ Cost optimized from $150/mo → $50-60/mo
-- ✅ MCP servers configured for OpenRouter + DigitalOcean
-- ✅ Dashboard running at http://127.0.0.1:8080
+- ✅ Gateway + on-demand architecture for cost efficiency
+- ✅ Clear phase gates (Dev Plane before SSOT)
+- ✅ Cost optimized with on-demand scaling
 
 **No more redesigning. No more starting over. We execute.**
 
-Phase 0 is complete. Phase 1 is next. 45 minutes to a working infrastructure.
+Phase 0 ✅ → Phase 1 ✅ → Phase 1b ⏳ → Phase 1c → Phase 2 → Phase 3 → Phase 4
 
-**Ready?** 🚀
+---
+
+## Agent Execution Framework
+
+This plan is executed through a chapter-based agent system. See:
+- `AGENT-PROMPT.md` — The reusable prompt for AI agents
+- `chapters/INDEX.md` — Chapter index with status tracking
+- `chapters/CH-01.md` through `chapters/CH-17.md` — Self-contained work orders
+- `STATE.md` — Live mutable state tracker
+- `BUILDERS-MANIFESTO.md` — Non-negotiable rules
+
+**Estimated sessions**: ~48 agent sessions to complete all chapters
+**Target timeline**: 7 days (~7 sessions/day)
+
+---
+
+## Related Documents
+
+- [BUILDERS-MANIFESTO.md](BUILDERS-MANIFESTO.md) — Operating contract for builders
+- [CHANGE-LOG.md](CHANGE-LOG.md) — Change and decision history
+- ALIGNMENT-PLAN.md — 95-question alignment Q&A (see orchestra-archive for historical reference)
+- ORCHESTRATION-FRAMEWORK.md — Kilo Code orchestration patterns (see orchestra-archive for historical reference)
+- [devplane/README.md](devplane/README.md) — Dev Plane application docs
+- [devplane/DEPLOY.md](devplane/DEPLOY.md) — Dev Plane deployment guide

@@ -11,8 +11,8 @@ This guide walks through deploying the Dev Plane dashboard to your existing glon
 ✅ **Already Complete** (from Phase 1):
 - glondor.xyz droplet running with Cloudflare + Caddy + Portainer
 - Portainer accessible at https://glondor.xyz/portainer
-- DigitalOcean API token: `dop_v1_a52db71ffd69f8fb1c6626e05f72a3705eb301a72a4ae1f371289520b75a4e48`
-- Reserved IP: `129.212.241.7`
+- DigitalOcean API token: `YOUR_DIGITALOCEAN_API_TOKEN_HERE`
+- Reserved IP: `YOUR.SERVER.IP.HERE`
 
 ---
 
@@ -57,7 +57,7 @@ Update with your actual values:
 
 ```env
 # DigitalOcean Configuration
-DIGITALOCEAN_API_TOKEN=dop_v1_a52db71ffd69f8fb1c6626e05f72a3705eb301a72a4ae1f371289520b75a4e48
+DIGITALOCEAN_API_TOKEN=YOUR_DIGITALOCEAN_API_TOKEN_HERE
 DIGITALOCEAN_VPC_UUID=  # Leave blank if not using VPC
 DIGITALOCEAN_REGION=nyc1
 
@@ -69,10 +69,10 @@ HETZNER_REGION=nbg1
 GUACAMOLE_DB_PASSWORD=change_me_to_something_secure
 
 # Reserved IP for room droplets
-RESERVED_IP=129.212.241.7
+RESERVED_IP=YOUR.SERVER.IP.HERE
 
 # OpenRouter API (optional)
-OPENROUTER_API_KEY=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
+OPENROUTER_API_KEY=YOUR_OPENROUTER_API_KEY_HERE
 ```
 
 Save and exit (`Ctrl+X`, `Y`, `Enter`).
@@ -96,7 +96,7 @@ docker network create caddy_network
 ### Method A: Portainer UI (Recommended - Single Click)
 
 1. Go to https://glondor.xyz/portainer
-2. Login (password: `glondor2026`)
+2. Login (password: `YOUR_PORTAINER_PASSWORD`)
 3. Click **Stacks** in the left sidebar
 4. Click **+ Add stack**
 5. Name: `devplane`
@@ -106,7 +106,7 @@ docker network create caddy_network
 9. Click **+ add environment variable** and add each variable from your `.env` file:
    - `DIGITALOCEAN_API_TOKEN` = `dop_v1_...`
    - `GUACAMOLE_DB_PASSWORD` = `your_password`
-   - `RESERVED_IP` = `129.212.241.7`
+   - `RESERVED_IP` = `YOUR.SERVER.IP.HERE`
    - etc.
 10. Click **Deploy the stack**
 
@@ -313,7 +313,7 @@ Room Droplets (DigitalOcean or Hetzner)
 - **Change default passwords!** (Guacamole DB, Portainer, VNC)
 - **Cloudflare Access** - Configure for `/devplane` and `/guacamole`
 - **API tokens** - Never commit `.env` to Git (it's in `.gitignore`)
-- **Room VNC passwords** - Currently hardcoded as `devplane2026` in cloud-init
+- **Room VNC passwords** - Currently hardcoded as `CHANGE_ME_VNC_PASSWORD` in cloud-init
 - **Database backups** - Schedule daily backups of Guacamole PostgreSQL
 
 ---
