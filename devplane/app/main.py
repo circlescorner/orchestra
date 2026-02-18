@@ -198,7 +198,23 @@ class DropletManager:
         return []
     
     async def create_room_droplet(self, room_number: int, size: str = "s-2vcpu-2gb", project_id: int = None) -> dict:
-        """Create a desktop room droplet"""
+        """Create a desktop room droplet.
+        
+        The VNC password is injected into the user_data as a secrets block
+        that cloud-init fetches from metadata at boot time.
+        """
+        # Get cloud-init template (no secrets embedded)
+        cloud_init = self._get_room_cloud_init(room_number)
+        
+        # Prepend secrets block to user_data
+        # The cloud-init will fetch this from metadata and extract the VNC password
+        secrets_block = f"""__ROOM_SECRETS_START__
+VNC_PASSWORD={self.vnc_password}
+__ROOM_SECRETS_END__
+
+"""
+        user_data = secrets_block + cloud_init
+        
         async with httpx.AsyncClient() as client:
             if self.provider == "digitalocean":
                 payload = {
@@ -207,7 +223,7 @@ class DropletManager:
                     "size": size,
                     "image": "ubuntu-22-04-x64",
                     "tags": [f"devplane-room", f"room{room_number}"],
-                    "user_data": self._get_room_cloud_init(room_number),
+                    "user_data": user_data,  # Contains secrets block + cloud-init
                     "monitoring": True,
                 }
                 
@@ -241,7 +257,7 @@ class DropletManager:
                     "location": self.region,
                     "image": "ubuntu-22.04",
                     "labels": labels,
-                    "user_data": self._get_room_cloud_init(room_number),
+                    "user_data": user_data,  # Contains secrets block + cloud-init
                 }
                 
                 response = await client.post(
@@ -264,8 +280,13 @@ class DropletManager:
             return response.status_code == 204
     
     def _get_room_cloud_init(self, room_number: int) -> str:
-        """Generate cloud-init for desktop room droplet"""
+        """Generate cloud-init for desktop room droplet.
+        
+        This cloud-init fetches the VNC password from DigitalOcean metadata
+        at boot time, rather than having it embedded in the code.
+        """
         return f"""#cloud-config
+package_update: true
 packages:
   - xfce4
   - xfce4-goodies
@@ -281,20 +302,51 @@ users:
     shell: /bin/bash
     sudo: ['ALL=(ALL) NOPASSWD:ALL']
 
+write_files:
+  # Script to fetch VNC password from metadata
+  - path: /opt/fetch-vnc-password.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -e
+      
+      # Fetch user_data from DigitalOcean metadata
+      METADATA_URL="http://169.254.169.254/metadata/v1/user_data"
+      USER_DATA=$(curl -s --max-time 30 "$METADATA_URL" 2>/dev/null || echo "")
+      
+      if [ -z "$USER_DATA" ]; then
+        echo "ERROR: No user_data in metadata"
+        exit 1
+      fi
+      
+      # Extract VNC password from secrets block
+      VNC_PASSWORD=$(echo "$USER_DATA" | sed -n '/__ROOM_SECRETS_START__/,/__ROOM_SECRETS_END__/p' | grep "VNC_PASSWORD=" | cut -d= -f2)
+      
+      if [ -z "$VNC_PASSWORD" ]; then
+        echo "ERROR: No VNC_PASSWORD found in user_data"
+        exit 1
+      fi
+      
+      # Write VNC password file
+      echo "$VNC_PASSWORD" > /home/room/.vnc/passwd
+      chmod 600 /home/room/.vnc/passwd
+      echo "VNC password configured from metadata"
+
 runcmd:
-  # Set up VNC server
+  # Set up VNC directory
   - su - room -c "mkdir -p ~/.vnc"
-  - su - room -c "echo '{self.vnc_password}' | vncpasswd -f > ~/.vnc/passwd"
-  - su - room -c "chmod 600 ~/.vnc/passwd"
-  - su - room -c "vncserver :1 -geometry 1920x1080 -depth 24"
   
+  # Fetch VNC password from metadata and configure VNC
+  - bash /opt/fetch-vnc-password.sh
+  - su - room -c "vncserver :1 -geometry 1920x1080 -depth 24"
+   
   # Enable Docker
   - systemctl enable docker
   - systemctl start docker
-  
+   
   # Create workspace
   - su - room -c "mkdir -p ~/workspace"
-  
+   
   - echo "Room {room_number} ready" > /opt/ready
 
 final_message: "Dev Plane Room {room_number} is ready!"

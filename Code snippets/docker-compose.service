@@ -1,0 +1,19 @@
+##starts docker at startup and restarts containers of docker goes down and returns
+root@glondor:/opt# sudo tee /etc/systemd/system/docker-compose.service > /dev/null << 'EOF'
+[Unit]
+Description=Docker Compose Application Service
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker-compose -f /opt/docker/docker-compose.yml up -d
+ExecStop=/usr/bin/docker-compose -f /opt/docker/docker-compose.yml down
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+root@glondor:/opt# sudo systemctl daemon-reload
+sudo systemctl enable docker-compose
+Created symlink /etc/systemd/system/multi-user.target.wants/docker-compose.service → /etc/systemd/system/docker-compose.service.

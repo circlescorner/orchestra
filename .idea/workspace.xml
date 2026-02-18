@@ -4,14 +4,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fdce8977-4b33-41b9-9ffb-78fdc2045041" name="Changes" comment="new" />
+    <list default="true" id="fdce8977-4b33-41b9-9ffb-78fdc2045041" name="Changes" comment="new">
+      <change afterPath="$PROJECT_DIR$/Code snippets/docker-compose.service" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/archived/plans/ARCHIVED/PROPOSED-UPDATE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/archived/plans/ARCHIVED/SSOT-CONSENSUS-ARCHITECTURE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/orchestra.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/orchestra.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cloud-init-hetzner.yml" beforeDir="false" afterPath="$PROJECT_DIR$/archived/plans/ARCHIVED/cloud-init-hetzner.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cloud-init-works.txt" beforeDir="false" afterPath="$PROJECT_DIR$/archived/plans/ARCHIVED/cloud-init-works.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/devplane/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/devplane/app/main.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="73" />
+    <option name="cachedIndexableFilesCount" value="84" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
@@ -31,7 +40,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="ch-01-complete" />
+        <entry key="$PROJECT_DIR$" value="more-plans" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -57,20 +66,49 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Shell Script.generate-user-data.sh.executor": "Run",
     "ai.playground.ignore.import.keys.banner.in.settings": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "ch-02-near-complete",
+    "git-widget-placeholder": "fakkkk",
     "junie.onboarding.icon.badge.shown": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "settings.editor.selected.configurable": "reference.settings.ide.settings.uml",
     "to.speed.mode.migration.done": "true",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\MM00051940\PycharmProjects\orchestra\archived" />
+      <recent name="C:\Users\MM00051940\PycharmProjects\orchestra\plans\ARCHIVED" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="generate-user-data.sh" type="ShConfigurationType" temporary="true">
+      <option name="SCRIPT_TEXT" value="" />
+      <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+      <option name="SCRIPT_PATH" value="$PROJECT_DIR$/plans/generate-user-data.sh" />
+      <option name="SCRIPT_OPTIONS" value="" />
+      <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
+      <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$/plans" />
+      <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+      <option name="INTERPRETER_PATH" value="/bin/bash" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="EXECUTE_IN_TERMINAL" value="true" />
+      <option name="EXECUTE_SCRIPT_FILE" value="true" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Shell Script.generate-user-data.sh" />
+      </list>
+    </recent_temporary>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -93,7 +131,11 @@
       <workItem from="1771348615561" duration="39234000" />
       <workItem from="1771389652806" duration="1588000" />
       <workItem from="1771391263165" duration="5635000" />
-      <workItem from="1771397518482" duration="4078000" />
+      <workItem from="1771397518482" duration="32670000" />
+      <workItem from="1771430382700" duration="366000" />
+      <workItem from="1771430769765" duration="379000" />
+      <workItem from="1771431174965" duration="538000" />
+      <workItem from="1771431736187" duration="160000" />
     </task>
     <task id="LOCAL-00001" summary="new">
       <option name="closed" value="true" />
@@ -111,7 +153,15 @@
       <option name="project" value="LOCAL" />
       <updated>1771401595508</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="new">
+      <option name="closed" value="true" />
+      <created>1771401798560</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1771401798560</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
